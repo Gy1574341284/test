@@ -1,0 +1,10 @@
+{
+  "description": "星核爆破：30 秒街机点击挑战",
+  "projectname": "starcore-blast",
+  "miniprogramRoot": "miniprogram/",
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "setting": {
+    "es6": true
+  }
+}
