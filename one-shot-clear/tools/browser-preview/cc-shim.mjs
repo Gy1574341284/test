@@ -13,10 +13,19 @@ export const Layers={Enum:{UI_2D:33554432}};
 export const ResolutionPolicy={SHOW_ALL:3};
 export const view={setDesignResolutionSize(){}};
 export const sys={localStorage:globalThis.localStorage||{getItem(){return null},setItem(){}}};
-const handlers=new Map();
+function eventHub(){
+ const types=new Map();
+ return {
+  on(type,fn,ctx){const list=types.get(type)||[];if(!list.some(x=>x.fn===fn&&x.ctx===ctx))list.push({fn,ctx});types.set(type,list);},
+  off(type,fn,ctx){if(!fn){types.delete(type);return;}types.set(type,(types.get(type)||[]).filter(x=>x.fn!==fn||x.ctx!==ctx));},
+  emit(type,e){for(const {fn,ctx} of [...types.get(type)||[]])fn.call(ctx,e);}
+ };
+}
+export const Input={EventType:{TOUCH_START:'touch-start',TOUCH_MOVE:'touch-move',TOUCH_END:'touch-end',TOUCH_CANCEL:'touch-cancel',MOUSE_DOWN:'mouse-down',MOUSE_MOVE:'mouse-move',MOUSE_UP:'mouse-up'}};
+export const input=eventHub();
 export const Game={EVENT_HIDE:'hide'};
-export const game={on(n,fn,ctx){handlers.set(n,()=>fn.call(ctx))},off(n){handlers.delete(n)}};
-if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden)handlers.get('hide')?.()});
+export const game=eventHub();
+if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden)game.emit(Game.EVENT_HIDE);});
 export class Node{
  static EventType={TOUCH_START:'start',TOUCH_MOVE:'move',TOUCH_END:'end',TOUCH_CANCEL:'cancel'};
  constructor(name='Node'){this.name=name;this.children=[];this.components=[];this.handlers={};this.position=new Vec3();this.scale=new Vec3(1,1,1);this._active=true;this.angle=0;this.parent=null;}
@@ -96,13 +105,42 @@ export const PhysicsSystem2D={instance:physics,PHYSICS_BOX2D:true,PHYSICS_BOX2D_
 
 export function drawTree(ctx,node){if(!node.active)return;ctx.save();ctx.translate(node.position.x,node.position.y);ctx.scale(node.scale.x,node.scale.y);
  for(const c of node.components)c.draw?.(ctx);for(const child of node.children)drawTree(ctx,child);ctx.restore();}
+function contains(node,x,y){
+ const tf=node.getComponent(UITransform);if(!tf||!node.active)return false;
+ const p=node.worldPosition(),dx=x-p.x,dy=y-p.y;
+ return dx>=-tf.width*tf.ax&&dx<=tf.width*(1-tf.ax)&&dy>=-tf.height*tf.ay&&dy<=tf.height*(1-tf.ay);
+}
 function pick(node,x,y){if(!node.active)return null;for(const child of [...node.children].reverse()){const n=pick(child,x,y);if(n)return n;}
- const tf=node.getComponent(UITransform);if(!tf||!node.handlers.start)return null;const p=node.worldPosition();const dx=x-p.x,dy=y-p.y;
- return dx>=-tf.width*tf.ax&&dx<=tf.width*(1-tf.ax)&&dy>=-tf.height*tf.ay&&dy<=tf.height*(1-tf.ay)?node:null;
+ return node.handlers.start&&contains(node,x,y)?node:null;
 }
 export function bindInput(canvas,root){
- let active=null;const pos=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*720/r.width-360,y:640-(e.clientY-r.top)*1280/r.height}};
- function event(e){const p=pos(e);return {getID:()=>e.pointerId,getUILocation:()=>new Vec2(p.x,p.y),propagationStopped:false};}
- canvas.addEventListener('pointerdown',e=>{const p=pos(e);active=pick(root,p.x,p.y);if(active){canvas.setPointerCapture(e.pointerId);active.fire('start',event(e));}});
- for(const [dom,type] of [['pointermove','move'],['pointerup','end'],['pointercancel','cancel']])canvas.addEventListener(dom,e=>{if(active){const target=active;if(type!=='move')active=null;target.fire(type,event(e));}});
+ const active=new Map(),t=Input.EventType;
+ const pos=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*720/r.width-360,y:640-(e.clientY-r.top)*1280/r.height};};
+ const event=(s,p,button)=>({getID:()=>s.mouse?0:s.id,getButton:()=>button,getUILocation:()=>new Vec2(p.x,p.y),propagationStopped:false});
+ function start(e){
+  const p=pos(e),s={id:e.pointerId,mouse:e.pointerType==='mouse',target:pick(root,p.x,p.y),p};
+  active.set(s.id,s);canvas.setPointerCapture?.(s.id);
+  const ev=event(s,p,e.button);
+  if(s.target){s.target.fire('start',ev);}else{input.emit(t.TOUCH_START,ev);}
+  // Cocos 3.8.5 dispatches its synthetic touch (ID 0) before the original desktop mouse event.
+  if(s.mouse){input.emit(t.MOUSE_DOWN,ev);}
+ }
+ function send(e,phase){
+  const s=active.get(e.pointerId);if(!s)return;
+  if(Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))s.p=pos(e);
+  const {p,target}=s,ev=event(s,p,e.button??0);
+  if(phase!=='move')active.delete(s.id);
+  if(target){
+   // A UI node claims the press, and node.END is only emitted while still over that node.
+   const nodePhase=phase==='end'&&!contains(target,p.x,p.y)?'cancel':phase;
+   if(target.active)target.fire(nodePhase,ev);
+  }else{input.emit(phase==='move'?t.TOUCH_MOVE:phase==='end'?t.TOUCH_END:t.TOUCH_CANCEL,ev);}
+  if(s.mouse&&phase!=='cancel')input.emit(phase==='move'?t.MOUSE_MOVE:t.MOUSE_UP,ev);
+ }
+ const move=e=>send(e,'move'),up=e=>send(e,'end'),cancel=e=>send(e,'cancel');
+ const abandon=()=>{for(const id of [...active.keys()])cancel({pointerId:id});};
+ const events=[['pointerdown',start],['pointermove',move],['pointerup',up],['pointercancel',cancel],['lostpointercapture',cancel]];
+ for(const [type,fn] of events)canvas.addEventListener(type,fn);
+ globalThis.window?.addEventListener?.('blur',abandon);
+ return ()=>{abandon();for(const [type,fn] of events)canvas.removeEventListener(type,fn);globalThis.window?.removeEventListener?.('blur',abandon);};
 }

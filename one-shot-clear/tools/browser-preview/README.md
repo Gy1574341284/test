@@ -3,9 +3,4 @@
 
 在本目录安装独立测试依赖（npm install --ignore-scripts），运行 npm run preview，打开 http://127.0.0.1:8765。只监听本机；不公开发布，不生成 Cocos 构建目录。测试预览的开发存档与正式版隔离。
 
-
-## 测试命令
-- `npm run smoke`：逻辑、存档和广告回调模拟单元测试。
-- `npm run replay -- 1 500 /tmp/osc-preview-replays.json`：500 关候选回放搜索，每条以相同初始测试世界对比 30/60 FPS。
-- 关卡编辑器通过主页链接进入，可以拖动目标、编辑 HP / 颜色 / 弹药、检查布局、导出草稿、按角度和速度复核回放。
-- 官方声明类型检查使用 `@cocos/creator-types@3.8.5` 配合 TypeScript `--noEmit`；不会生成 Creator 构建物。
+V0.5：录制画面按钮可录制实际游戏画布并下载 WebM（不录声音），便于逐帧检查粒子和结算。退出录制只停止画布捕获，不影响存档。建议检查第 4、9 关的连锁，第 151 关的支撑倒塌，第 301 关的磁力和第 401 关的复合机关。具体自动检查命令参见 `../../docs/v05-animation-verification.md`。

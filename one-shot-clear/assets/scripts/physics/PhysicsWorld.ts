@@ -8,6 +8,8 @@ const UNIT=FIELD_SIZE/100, RADIUS=4*UNIT, BALL=2.3*UNIT;
 const DT=1/60;
 export const PHYSICS_VERSION='cocos-3.8.5-box2d-vertical-v1';
 export type Shot={angle:number;speed:number};
+/** Presentation events only. Positions are local board pixels; replay never consumes these. */
+export type MechanismCue={kind:'key'|'plate'|'gate'|'support'|'split'|'land';x:number;y:number;angle?:number;id?:string};
 type Ball={node:Node;body:RigidBody2D;trail:{x:number,y:number}[]};
 export class PhysicsWorld {
  private root:Node;
@@ -25,6 +27,9 @@ export class PhysicsWorld {
  private motionTick=0;
  private impacts=new Set<string>();
  private floor?:Node;
+ onMechanism?:(event:MechanismCue)=>void;
+ private previousKeyHP=0;
+ get supportReleased(){return this.supportTriggered;}
  constructor(parent:Node,readonly session:GameSession, private onFrame:(dt:number)=>void){
   if(!PhysicsSystem2D.PHYSICS_BOX2D&&!PhysicsSystem2D.PHYSICS_BOX2D_WASM) throw Error('请在 Cocos 工程设置中启用 Box2D 2D 物理模块');
   this.physics.enable=true;this.physics.autoSimulation=false;this.physics.fixedTimeStep=DT;this.physics.gravity=new Vec2(0,-320);
@@ -56,7 +61,7 @@ export class PhysicsWorld {
   for(const b of this.barriers){b.node.active=false;b.node.destroy();}this.barriers=[];
   const key=this.session.targets.find(t=>t.id===this.layout.key)!;
   const initial=this.session.level.targets.find(t=>t[0]===key.id)!;
-  this.splitTriggered=key.hp<initial[4];this.supportTriggered=false;
+  this.splitTriggered=key.hp<initial[4];this.supportTriggered=false;this.previousKeyHP=key.hp;
   this.motionTick=this.session.tick;
   for(const t of this.session.targets)if(t.hp>0)this.makeTarget(t);
   for(const config of this.layout.obstacles){
@@ -74,6 +79,10 @@ export class PhysicsWorld {
   c.on(Contact2DType.BEGIN_CONTACT,(_self:CircleCollider2D,other:CircleCollider2D)=>{
    const id=this.targetCollider.get(other);
    if(id)this.contacts.push({id,ball});
+   if(this.onMechanism){
+    const plate=this.barriers.find(b=>b.config.kind==='plate'&&b.node===other.node)?.config;
+    if(plate){this.onMechanism({kind:'plate',x:plate.x*UNIT,y:plate.y*UNIT,angle:plate.angle*Math.PI/180});}
+   }
   });
   n.active=true;r.linearVelocity=new Vec2(Math.cos(angle)*speed,Math.sin(angle)*speed);
   this.balls.push(ball);
@@ -92,6 +101,8 @@ export class PhysicsWorld {
  private releaseSupport(){
   if(this.supportTriggered||!this.layout.kinds.includes('support'))return;
   this.supportTriggered=true;
+  const key=this.session.targets.find(t=>t.id===this.layout.key);
+  if(this.onMechanism&&key){this.onMechanism({kind:'support',x:key.x*UNIT,y:key.y*UNIT});}
   for(const id of this.layout.fallIds){
    const body=this.targets.get(id)?.getComponent(RigidBody2D);
    if(body){body.type=ERigidBody2DType.Dynamic;body.gravityScale=1;body.linearDamping=.7;body.allowSleep=true;}
@@ -99,6 +110,8 @@ export class PhysicsWorld {
  }
  private updateMechanisms(advance=true){
   const key=this.session.targets.find(t=>t.id===this.layout.key)!;
+  if(this.onMechanism&&key.hp<this.previousKeyHP){this.onMechanism({kind:'key',x:key.x*UNIT,y:key.y*UNIT});}
+  this.previousKeyHP=key.hp;
   const n=this.targets.get(key.id);
   if(advance&&key.hp>0&&n&&this.layout.kinds.includes('move')&&this.session.freezeUntil<=this.session.tick){
    this.motionTick++;
@@ -121,7 +134,10 @@ export class PhysicsWorld {
   if(key.hp===0)this.releaseSupport();
   const initialKey=this.session.level.targets.find(t=>t[0]===key.id)!;
   if(key.hp<initialKey[4]){
-   for(const b of this.barriers)if(b.config.kind==='gate'&&b.node.active){b.node.active=false;b.node.destroy();}
+   for(const b of this.barriers)if(b.config.kind==='gate'&&b.node.active){
+    if(this.onMechanism){this.onMechanism({kind:'gate',x:b.config.x*UNIT,y:b.config.y*UNIT});}
+    b.node.active=false;b.node.destroy();
+   }
    this.barriers=this.barriers.filter(b=>b.config.kind!=='gate');
   }
  }
@@ -153,13 +169,18 @@ export class PhysicsWorld {
      this.splitTriggered=true;
      const vx=hit.ball.body.linearVelocity.x,vy=hit.ball.body.linearVelocity.y,a=Math.atan2(vy,vx),speed=Math.min(20,Math.max(9,Math.hypot(vx,vy)));
      const x=hit.ball.node.position.x,y=hit.ball.node.position.y;
+     if(this.onMechanism){this.onMechanism({kind:'split',x,y,angle:a});}
      for(const offset of [-.48,.48]){
       const angle=a+offset,px=Math.max(BALL+2,Math.min(FIELD_SIZE-BALL-2,x+Math.cos(angle)*35)),py=Math.max(BALL+2,Math.min(FIELD_SIZE-BALL-2,y+Math.sin(angle)*35));
       this.ball(px,py,angle,speed);
      }
     }
    }
-   for(const id of [...this.impacts].sort()){this.session.damage(id,2,radius);}this.impacts.clear();
+   for(const id of [...this.impacts].sort()){
+    if(this.onMechanism){const t=this.session.targets.find(item=>item.id===id);if(t){this.onMechanism({kind:'land',id,x:t.x*UNIT,y:t.y*UNIT});}}
+    this.session.damage(id,2,radius);
+   }
+   this.impacts.clear();
    const moving=this.balls.some(b=>b.body.linearVelocity.length()>0.45)||Array.from(this.targets.values()).some(n=>{const body=n.getComponent(RigidBody2D);return !!body&&body.type===ERigidBody2DType.Dynamic&&body.linearVelocity.length()>.45;});
    this.session.step(moving,radius);
    this.removeDead();this.updateMechanisms(false);
@@ -171,5 +192,5 @@ export class PhysicsWorld {
   if(this.session.phase!=='flight')this.clearBalls();
  }
  private clearBalls(){for(const b of this.balls){b.node.active=false;b.node.destroy();}this.balls=[];this.contacts=[];this.impacts.clear();}
- destroy(){this.clearBalls();this.root.active=false;this.root.destroy();}
+ destroy(){this.onMechanism=undefined;this.clearBalls();this.root.active=false;this.root.destroy();}
 }
