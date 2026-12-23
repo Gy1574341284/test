@@ -10,7 +10,8 @@ import {AdService} from './services/AdService';
 import {AudioService} from './services/AudioService';
 import {DESIGN_WIDTH,DESIGN_HEIGHT,PREVIEW_DRAFTS,PREVIEW_LIMIT,REWARDED_VIDEO_AD_UNIT_ID} from './config';
 const {ccclass}=_decorator;
-const ink=new Color(24,56,92), sky=new Color(210,239,253), white=new Color(255,255,255), blue=new Color(31,132,220), muted=new Color(80,115,149);
+const ink=new Color(241,250,255), sky=new Color(14,28,58), white=new Color(255,255,255), blue=new Color(38,206,237), muted=new Color(162,203,230);
+const panel=new Color(30,54,90), gold=new Color(255,205,85), mint=new Color(103,247,181), deep=new Color(12,25,49);
 const names:Record<Prop,string>={ammo:'加弹',power:'强化球',aim:'长瞄准',split:'分裂球',freeze:'冻结',undo:'撤回'};
 const chapters=['基础实验','连锁实验','弹射实验','结构实验','精密实验','能量实验','磁力实验','联动实验','综合实验','大师实验'];
 type Page='home'|'map'|'levels'|'play'|'shop'|'settings'|'book'|'daily'|'privacy';
@@ -26,7 +27,7 @@ export class GameRoot extends Component {
  private drag?:{angle:number;speed:number};private dragId=-1;
  private generation=0;private adSeq=0;private activeAd=false;private resolved=false;private winCoins:number|null=null;private doubled=false;
  private endDelay=0;private displayPhase='';private chapter=1;private introAge=0;private propLabels=new Map<Prop,Label>();
- private hint?:Label;
+ private hint?:Label;private mission?:Label;private stats?:Label;private meter?:Graphics;private pulse?:Graphics;private comboAge=0;private bestCombo=0;private shotCount=0;private impactAge=0;private impactPower=0;private score=0;
  onLoad(){
   view.setDesignResolutionSize(DESIGN_WIDTH,DESIGN_HEIGHT,ResolutionPolicy.SHOW_ALL);
   this.save=new SaveService(sys.localStorage,PREVIEW_DRAFTS);
@@ -43,7 +44,11 @@ export class GameRoot extends Component {
  }
  private graphic(parent:Node,name:string,x=0,y=0,w=1,h=1){return this.make(parent,name,x,y,w,h).addComponent(Graphics);}
  private box(parent:Node,x:number,y:number,w:number,h:number,fill:Color,r=24){
-  const g=this.graphic(parent,'Panel',x,y,w,h);g.fillColor=new Color(144,190,214,130);g.roundRect(-w/2,-h/2-7,w,h,r);g.fill();g.fillColor=fill;g.roundRect(-w/2,-h/2,w,h,r);g.fill();return g;
+  const g=this.graphic(parent,'Panel',x,y,w,h);
+  g.fillColor=new Color(4,10,26,145);g.roundRect(-w/2-2,-h/2-9,w+4,h+4,r+3);g.fill();
+  g.fillColor=fill;g.roundRect(-w/2,-h/2,w,h,r);g.fill();
+  g.strokeColor=new Color(133,220,255,65);g.lineWidth=2;g.roundRect(-w/2+1,-h/2+1,w-2,h-2,r);g.stroke();
+  return g;
  }
  private label(parent:Node,text:string,x:number,y:number,size=28,color=ink,w=650,h=70){
   const n=this.make(parent,'Text',x,y,w,h);const l=n.addComponent(Label);
@@ -51,8 +56,8 @@ export class GameRoot extends Component {
   l.overflow=Label.Overflow.CLAMP;l.enableWrapText=true;return l;
  }
  private btn(parent:Node,title:string,x:number,y:number,w:number,h:number,call:()=>void,enabled=true,primary=false){
-  const g=this.box(parent,x,y,w,h,enabled?(primary?blue:new Color(240,249,255)):new Color(190,213,226),18);
-  const l=this.label(g.node,title,0,0,Math.min(29,h*.43),enabled&&primary?white:ink,w-12,h-6);
+  const g=this.box(parent,x,y,w,h,enabled?(primary?new Color(21,183,211):panel):new Color(36,51,74),18);
+  const l=this.label(g.node,title,0,0,Math.min(29,h*.43),enabled&&primary?deep:(enabled?ink:muted),w-12,h-6);
   if(enabled){g.node.on(Node.EventType.TOUCH_START,(e:EventTouch)=>{e.propagationStopped=true;g.node.setScale(.97,.97,1);});
    g.node.on(Node.EventType.TOUCH_CANCEL,()=>g.node.setScale(1,1,1));
    g.node.on(Node.EventType.TOUCH_END,(e:EventTouch)=>{e.propagationStopped=true;g.node.setScale(1,1,1);call();});}
@@ -69,20 +74,27 @@ export class GameRoot extends Component {
  }
  private drawBackground(parent:Node){
   const g=this.graphic(parent,'Lab background');g.fillColor=sky;g.rect(-360,-640,720,1280);g.fill();
-  for(let i=0;i<18;i++){const t=i/18;g.fillColor=new Color(172+Math.floor(48*t),217+Math.floor(24*t),247+Math.floor(7*t));g.rect(-360,-640+i*73,720,74);g.fill();}
-  g.fillColor=new Color(255,255,255,136);g.roundRect(-322,-560,644,1080,48);g.fill();
-  g.strokeColor=new Color(130,198,239,125);g.lineWidth=2;g.roundRect(-324,-565,648,1088,48);g.stroke();
-  for(let i=0;i<12;i++){g.fillColor=new Color(255,255,255,100);g.circle(-345+(i*137)%690,-600+(i*217)%1180,9+i%4*6);g.fill();}
+  for(let i=0;i<32;i++){const t=i/32;g.fillColor=new Color(10+Math.floor(13*t),23+Math.floor(36*t),48+Math.floor(51*t));g.rect(-360,-640+i*40,720,41);g.fill();}
+  g.fillColor=new Color(43,132,174,22);g.circle(300,400,310);g.fill();g.circle(-310,-380,270);g.fill();
+  g.strokeColor=new Color(94,186,233,28);g.lineWidth=2;
+  for(let i=-12;i<18;i++){const x=i*74;g.moveTo(x,-640);g.lineTo(x+750,640);}g.stroke();
+  g.fillColor=new Color(10,27,53,170);g.roundRect(-337,-575,674,1120,44);g.fill();
+  g.strokeColor=new Color(61,161,222,100);g.lineWidth=2;g.roundRect(-337,-575,674,1120,44);g.stroke();
+  for(let i=0;i<18;i++){const x=-330+(i*137)%660,y=-565+(i*217)%1100;g.fillColor=new Color(128,219,255,90);g.circle(x,y,2+i%3);g.fill();}
  }
  private homeButton(){this.btn(this.screen,'返回首页',0,-490,300,66,()=>this.showHome());}
  private showHome(){
-  this.shell('home','一炮全清','潮玩实验室 · 单手解压挑战');
-  const g=this.graphic(this.screen,'Toy',0,130);for(let i=0;i<6;i++){
+  this.shell('home','一炮全清','C H A I N   B L A S T   ·   潮玩爆破实验室');
+  const g=this.graphic(this.screen,'Toy',0,130);
+  for(let i=5;i>0;i--){g.strokeColor=new Color(65,208,244,30+i*7);g.lineWidth=i*3;g.circle(0,0,130+i*20);g.stroke();}
+  for(let i=0;i<18;i++){const a=i*Math.PI/9;g.strokeColor=new Color(255,216,100,140);g.lineWidth=3;g.moveTo(Math.cos(a)*195,Math.sin(a)*150);g.lineTo(Math.cos(a)*218,Math.sin(a)*171);g.stroke();}
+  for(let i=0;i<6;i++){
    const a=i*Math.PI/3;const x=Math.cos(a)*125,y=Math.sin(a)*105;
-   this.drawToy(g,x,y,48,Object.values(COLORS)[i%5],1);
+   this.drawToy(g,x,y,50,Object.values(COLORS)[i%5],1,i%3);
   }
-  g.fillColor=white;g.circle(0,0,35);g.fill();g.fillColor=blue;g.circle(0,0,24);g.fill();
-  this.label(this.screen,'金币 '+this.save.data.coins,0,-65,30);
+  this.drawOrb(g,0,0,44,blue);
+  this.label(this.screen,'一击触发 · 全屏连锁',0,-10,26,gold);
+  this.label(this.screen,'●  金币 '+this.save.data.coins,0,-78,27,gold);
   const id=Math.min(this.save.data.unlockedLevel,PREVIEW_DRAFTS?PREVIEW_LIMIT:500);
   this.btn(this.screen,'继续挑战 · 第 '+id+' 关',0,-165,470,86,()=>void this.startLevel(id),true,true);
   this.btn(this.screen,'章节地图',0,-272,470,72,()=>this.showMap());
@@ -173,29 +185,40 @@ export class GameRoot extends Component {
    const level=await this.loader.load(id,PREVIEW_DRAFTS);
    if(ticket!==this.generation)return;
    // 非正式候选仍由 LevelLoader 和预览上限控制。
-   this.session=new GameSession(level);this.resolved=false;this.winCoins=null;this.doubled=false;this.endDelay=0;this.displayPhase='ready';this.introAge=0;this.propLabels.clear();
+   this.session=new GameSession(level);this.comboAge=0;this.bestCombo=0;this.shotCount=0;this.score=0;this.impactAge=0;this.impactPower=0;this.resolved=false;this.winCoins=null;this.doubled=false;this.endDelay=0;this.displayPhase='ready';this.introAge=0;this.propLabels.clear();
    this.screen.active=false;this.screen.destroy();this.screen=this.make(this.node,'Game',0,0,720,1280);
    this.drawBackground(this.screen);
-   this.hud=this.label(this.screen,'',0,500,32,ink,640,80);
-   this.btn(this.screen,'Ⅱ',290,500,72,68,()=>{this.session?.pause();if(this.session?.phase==='paused')this.showPause();});
-   this.combo=this.label(this.screen,'',0,400,29,blue);
-   this.box(this.screen,0,-28,664,674,new Color(125,185,224),42);this.box(this.screen,0,-28,634,640,white,32);
+   this.box(this.screen,0,480,662,110,panel,28);
+   this.label(this.screen,'LAB '+String(level.chapter).padStart(2,'0')+'  /  '+chapters[level.chapter-1],-210,516,18,blue,230,35);
+   this.hud=this.label(this.screen,'',-90,478,34,ink,465,58);
+   this.btn(this.screen,'Ⅱ',279,480,76,76,()=>{this.session?.pause();if(this.session?.phase==='paused')this.showPause();});
+   this.mission=this.label(this.screen,'',0,396,27,gold,650,60);
+   this.stats=this.label(this.screen,'',0,342,20,muted,650,46);
+   this.meter=this.graphic(this.screen,'Progress meter',0,305);
+   this.box(this.screen,0,-28,668,674,new Color(20,77,118),40);
+   this.box(this.screen,0,-28,644,648,new Color(43,135,172),35);
    this.table=this.make(this.screen,'Physics board',-300,-328,600,600);
    this.table.getComponent(UITransform)!.setAnchorPoint(0,0);
    const grid=this.graphic(this.table,'Grid');
-   grid.fillColor=new Color(242,250,255);grid.roundRect(0,0,600,600,18);grid.fill();
-   grid.strokeColor=new Color(208,232,246);grid.lineWidth=1.4;
-   for(let i=1;i<10;i++){grid.moveTo(i*60,0);grid.lineTo(i*60,600);grid.moveTo(0,i*60);grid.lineTo(600,i*60);}grid.stroke();
-   grid.strokeColor=new Color(159,207,235);grid.lineWidth=3;grid.roundRect(0,0,600,600,18);grid.stroke();
-   grid.fillColor=new Color(195,226,245);grid.roundRect(252,9,96,41,20);grid.fill();
-   this.targets=this.graphic(this.table,'Targets'); this.aim=this.graphic(this.table,'Aim');this.trails=this.graphic(this.table,'Trails');this.fx=this.graphic(this.table,'Effects');
+   grid.fillColor=new Color(13,32,58);grid.roundRect(0,0,600,600,18);grid.fill();
+   for(let i=0;i<12;i++){grid.fillColor=new Color(25,70,106,12+i*2);grid.rect(0,i*50,600,50);grid.fill();}
+   grid.strokeColor=new Color(85,170,210,39);grid.lineWidth=1.4;
+   for(let i=1;i<12;i++){grid.moveTo(i*50,0);grid.lineTo(i*50,600);grid.moveTo(0,i*50);grid.lineTo(600,i*50);}grid.stroke();
+   grid.strokeColor=new Color(87,218,246,175);grid.lineWidth=3;grid.roundRect(1,1,598,598,18);grid.stroke();
+   for(const [x,y] of [[15,15],[585,15],[15,585],[585,585]]){grid.fillColor=new Color(112,231,252);grid.circle(x,y,4);grid.fill();}
+   grid.fillColor=new Color(25,68,105);grid.roundRect(245,6,110,50,24);grid.fill();
+   grid.strokeColor=new Color(99,219,255,160);grid.lineWidth=3;grid.roundRect(245,6,110,50,24);grid.stroke();
+   this.targets=this.graphic(this.table,'Targets'); this.aim=this.graphic(this.table,'Aim');this.trails=this.graphic(this.table,'Trails');this.fx=this.graphic(this.table,'Effects');this.pulse=this.graphic(this.table,'Flash');
+   this.combo=this.label(this.table,'',300,180,43,gold,580,88);
    this.world=new PhysicsWorld(this.table,this.session,()=>{});
    this.table.on(Node.EventType.TOUCH_START,this.touchStart,this);this.table.on(Node.EventType.TOUCH_MOVE,this.touchMove,this);this.table.on(Node.EventType.TOUCH_END,this.touchEnd,this);this.table.on(Node.EventType.TOUCH_CANCEL,()=>{this.drag=undefined;this.dragId=-1;});
-   this.hint=this.label(this.screen,'从蓝色球向下拖拽蓄力 · 松手发射',0,-385,25,muted);
+   this.hint=this.label(this.screen,'拖拽蓄力 · 松手发射 · 连锁清空',0,-388,24,ink,670,45);
    PROPS.forEach((p,i)=>this.propLabels.set(p,this.btn(this.screen,names[p]+' '+this.save.data.inventory[p],-210+(i%3)*210,-461-Math.floor(i/3)*70,195,58,()=>this.useProp(p))));
-   if(PREVIEW_DRAFTS)this.label(this.screen,'开发预览 · 未完成 Cocos 真机认证',0,-604,18,muted);
+   if(PREVIEW_DRAFTS)this.label(this.screen,'开发预览 · 尚未完成微信真机验收',0,-604,18,muted);
    this.session.onHit=(t,dead,combo)=>{
     this.effects.burst(t.x*6,t.y*6,COLORS[t.color],combo,dead);
+    if(dead){this.bestCombo=Math.max(this.bestCombo,combo);this.comboAge=.95;this.impactAge=.25;this.impactPower=Math.min(1,.22+combo*.12);}
+    else{this.impactAge=.14;this.impactPower=.2;}
     this.audio.play(dead?'burst':'hit');
     if(dead&&this.save.data.settings.vibration&&combo%3===0){try{(globalThis as any).wx?.vibrateShort?.({type:'light'});}catch{}}
    };
@@ -227,24 +250,47 @@ export class GameRoot extends Component {
  }
  private touchEnd(e:EventTouch){
   if(e.getID()!==this.dragId)return;const shot=this.drag;this.drag=undefined;this.dragId=-1;
-  if(shot&&this.world?.fire(shot))this.audio.play('launch');
+  if(shot&&this.world?.fire(shot)){this.shotCount++;this.audio.play('launch');this.hint!.string='弹射中 · 让连锁飞一会儿！';}
  }
- private drawToy(g:Graphics,x:number,y:number,r:number,color:Color,hp:number){
-  const shade=(k:number)=>new Color(Math.round(color.r*k),Math.round(color.g*k),Math.round(color.b*k));
-  g.fillColor=new Color(46,88,130,60);g.roundRect(x-r+3,y-r-10,2*r,2*r,r*.44);g.fill();
-  g.fillColor=shade(.61);g.roundRect(x-r,y-r-2,2*r,2*r+2,r*.41);g.fill();
-  g.fillColor=shade(.83);g.roundRect(x-r+1,y-r+2,2*r-2,2*r-2,r*.40);g.fill();
-  g.fillColor=color;g.roundRect(x-r+3,y-r+7,2*r-6,2*r-6,r*.40);g.fill();
-  g.fillColor=new Color(255,255,255,42);g.roundRect(x-r+5,y-r*.15,2*r-10,r*.93,r*.30);g.fill();
-  g.fillColor=new Color(255,255,255,168);g.roundRect(x-r*.62,y+r*.43,r*1.05,r*.25,r*.16);g.fill();
-  g.fillColor=new Color(255,255,255,170);g.circle(x+r*.55,y+r*.35,r*.10);g.fill();
-  g.strokeColor=new Color(255,255,255,105);g.lineWidth=1.8;g.roundRect(x-r+3,y-r+7,2*r-6,2*r-6,r*.40);g.stroke();
-  if(hp>1){g.strokeColor=white;g.lineWidth=3;g.circle(x,y-r*.04,r*.32);g.stroke();}
+ private drawOrb(g:Graphics,x:number,y:number,r:number,color:Color){
+  g.fillColor=new Color(color.r,color.g,color.b,50);g.circle(x,y,r*1.52);g.fill();
+  g.fillColor=new Color(color.r,color.g,color.b,100);g.circle(x,y,r*1.22);g.fill();
+  g.fillColor=new Color(5,25,55);g.circle(x,y-3,r*1.04);g.fill();
+  g.fillColor=color;g.circle(x,y,r);g.fill();
+  g.fillColor=new Color(255,255,255,170);g.circle(x-r*.25,y+r*.32,r*.31);g.fill();
+  g.strokeColor=new Color(255,255,255,200);g.lineWidth=2;g.circle(x,y,r*.90);g.stroke();
+ }
+ private drawToy(g:Graphics,x:number,y:number,r:number,color:Color,hp:number,variant=0){
+  if(r<2)return;
+  const tint=(k:number)=>new Color(Math.min(255,Math.round(color.r*k)),Math.min(255,Math.round(color.g*k)),Math.min(255,Math.round(color.b*k)));
+  const shape=(dx:number,dy:number,rr:number)=>{if(variant===1)g.circle(x+dx,y+dy,rr);else if(variant===2){g.moveTo(x+dx,y+dy+rr);g.lineTo(x+dx+rr,y+dy);g.lineTo(x+dx,y+dy-rr);g.lineTo(x+dx-rr,y+dy);g.close();}else g.roundRect(x+dx-rr,y+dy-rr,rr*2,rr*2,rr*.40);};
+  g.fillColor=new Color(color.r,color.g,color.b,32);g.circle(x,y,r*1.30);g.fill();
+  g.fillColor=new Color(0,7,22,150);shape(3,-6,r);g.fill();
+  g.fillColor=tint(.42);shape(0,-3,r);g.fill();
+  g.fillColor=tint(.76);shape(0,0,r);g.fill();
+  g.fillColor=color;shape(0,3,r*.90);g.fill();
+  g.fillColor=new Color(255,255,255,45);g.roundRect(x-r*.60,y+r*.1,r*1.20,r*.53,r*.2);g.fill();
+  g.fillColor=new Color(255,255,255,210);g.roundRect(x-r*.45,y+r*.49,r*.72,r*.15,r*.08);g.fill();
+  g.fillColor=new Color(255,255,255,150);g.circle(x+r*.40,y+r*.40,r*.09);g.fill();
+  g.strokeColor=new Color(255,255,255,130);g.lineWidth=1.7;shape(0,3,r*.88);g.stroke();
+  // Face-like recessed toy details, armored cores carry a gold double-ring.
+  g.fillColor=new Color(7,26,50,160);g.circle(x-r*.24,y-r*.02,r*.095);g.fill();g.circle(x+r*.24,y-r*.02,r*.095);g.fill();
+  g.strokeColor=new Color(9,30,55,130);g.lineWidth=2;g.moveTo(x-r*.16,y-r*.30);g.lineTo(x+r*.16,y-r*.30);g.stroke();
+  if(hp>1){g.strokeColor=gold;g.lineWidth=3;g.circle(x,y,r*.82);g.stroke();g.fillColor=deep;g.circle(x,y-r*.10,r*.27);g.fill();g.fillColor=gold;g.circle(x,y-r*.10,r*.11);g.fill();}
  }
  update(dt:number){
   const s=this.session;if(!s||!this.world||!this.targets||!this.trails||!this.aim||!this.fx)return;
-  this.introAge+=Math.min(.05,dt);this.world.update(dt);this.hud!.string='第 '+s.level.id+' 关 · 剩 '+s.remaining+' / '+s.level.targetCount+' · 球 '+s.ammo;
-  this.combo!.string=s.combo>=2?'COMBO × '+s.combo:'';this.combo!.color=s.combo>=5?new Color(231,128,43):blue;
+  this.introAge+=Math.min(.05,dt);this.world.update(dt);
+  this.hud!.string='第 '+String(s.level.id).padStart(3,'0')+' 关  /  '+s.level.layout;
+  this.mission!.string=(s.level.challenge?'◆ 挑战试炼  ·  ':'')+'清空 '+s.level.targetCount+' 个核心  /  '+s.ammo+' 枚弹药';
+  this.score=(s.level.targetCount-s.remaining)*100+this.bestCombo*25;
+  this.stats!.string='清除 '+(s.level.targetCount-s.remaining)+'/'+s.level.targetCount+'   ·   最高连击 '+this.bestCombo+'   ·   '+this.score+' PTS';
+  const m=this.meter!;m.clear();m.fillColor=new Color(32,65,103);m.roundRect(-300,-7,600,14,7);m.fill();
+  const progress=(s.level.targetCount-s.remaining)/s.level.targetCount;if(progress>0){m.fillColor=mint;m.roundRect(-300,-7,600*progress,14,7);m.fill();}
+  this.comboAge=Math.max(0,this.comboAge-dt);this.impactAge=Math.max(0,this.impactAge-dt);
+  this.combo!.string=this.comboAge&&s.combo>=2?(s.combo>=12?'全屏崩裂':s.combo>=7?'超级连锁':'连锁爆破')+'  ×'+s.combo:'';
+  this.combo!.color=s.combo>=7?gold:mint;const bounce=1+Math.min(.23,this.comboAge*.25);this.combo!.node.setScale(bounce,bounce,1);
+  if(s.phase==='ready'&&!this.drag&&this.shotCount>0)this.hint!.string='剩 '+s.ammo+' 枚弹药 · 寻找下一处连锁核心';
   this.targets.clear();
   for(const obstacle of this.world.mechanisms){
    const x=obstacle.x*6,y=obstacle.y*6,w=obstacle.width*3,h=obstacle.height*3,a=obstacle.angle*Math.PI/180;
@@ -255,7 +301,7 @@ export class GameRoot extends Component {
   s.targets.forEach((t,i)=>{if(t.hp<=0)return;
    const age=this.introAge-i*.025; if(age<=0)return;
    const k=Math.min(1,age/.30), overshoot=1+Math.sin(Math.PI*k)*.19;
-   this.drawToy(this.targets!,t.x*6,t.y*6,24*Math.min(1,k*2)*overshoot,COLORS[t.color],t.hp);
+   this.drawToy(this.targets!,t.x*6,t.y*6,24*Math.min(1,k*2)*overshoot,COLORS[t.color],t.hp,i%3);
    if(t.id===this.world!.layout.key&&this.world!.layout.kinds.length){
     this.targets!.strokeColor=white;this.targets!.lineWidth=4;this.targets!.circle(t.x*6,t.y*6,30);this.targets!.stroke();
     if(this.world!.layout.kinds.includes('magnet')){this.targets!.strokeColor=new Color(86,155,223,90);this.targets!.lineWidth=2;this.targets!.circle(t.x*6,t.y*6,120);this.targets!.stroke();}
@@ -263,17 +309,20 @@ export class GameRoot extends Component {
   });
   this.aim.clear();
   if(s.phase==='ready'){
-   this.drawToy(this.aim,300,30,16,this.ballColor,1);
+   this.drawOrb(this.aim,300,30,19,this.ballColor);
    if(this.drag){
-    this.aim.fillColor=new Color(47,146,220,170);const count=s.extendedAim?24:11;
-    for(let i=1;i<=count;i++){const x=300+Math.cos(this.drag.angle)*i*20,y=30+Math.sin(this.drag.angle)*i*20;if(x<12||x>588||y>588)break;this.aim.circle(x,y,5-i*.08);this.aim.fill();}
+    const count=s.extendedAim?24:11;let x=300,y=30,dx=Math.cos(this.drag.angle)*20,dy=Math.sin(this.drag.angle)*20;
+    for(let i=1;i<=count;i++){x+=dx;y+=dy;if(x<14||x>586){dx=-dx;x=Math.max(14,Math.min(586,x));}if(y>586){dy=-dy;y=586;}if(y<14)break;this.aim.fillColor=new Color(118,248,245,Math.max(40,245-i*8));this.aim.circle(x,y,Math.max(2.5,5-i*.10));this.aim.fill();}
+    this.aim.fillColor=new Color(20,52,83);this.aim.roundRect(110,12,112,15,7);this.aim.fill();this.aim.fillColor=gold;this.aim.roundRect(110,12,Math.max(4,(this.drag.speed-13)/14*112),15,7);this.aim.fill();
+    this.hint!.string='方向辅助 · 蓄力 '+Math.round((this.drag.speed-13)/14*100)+'%';
    }
   }
   this.trails.clear();for(const b of this.world.projectiles){
    b.trail.forEach((p,i)=>{this.trails!.fillColor=new Color(43,141,212,Math.round(140*i/12));this.trails!.circle(p.x,p.y,3+i*.7);this.trails!.fill();});
-   this.trails.fillColor=white;this.trails.circle(b.x,b.y,16);this.trails.fill();this.trails.fillColor=this.ballColor;this.trails.circle(b.x,b.y,12);this.trails.fill();
+   this.drawOrb(this.trails,b.x,b.y,14,this.ballColor);
   }
   this.effects.update(this.fx,s.phase==='won'?dt*.65:dt);
+  this.pulse?.clear();if(this.impactAge>0&&this.pulse){const a=Math.round(80*this.impactAge/.25*this.impactPower);this.pulse.fillColor=new Color(255,238,173,a);this.pulse.roundRect(0,0,600,600,18);this.pulse.fill();}
   if(s.phase==='won'||s.phase==='lost'){
    if(this.displayPhase!==s.phase){this.displayPhase=s.phase;this.endDelay=s.phase==='won'?.65:.25;}
    this.endDelay-=dt;if(this.endDelay<=0&&!this.overlay)this.showResult();
@@ -285,7 +334,7 @@ export class GameRoot extends Component {
   const shade=this.graphic(this.overlay,'Shade',0,0,720,1280);
   shade.fillColor=new Color(24,52,75,150);shade.rect(-360,-640,720,1280);shade.fill();
   this.overlay.on(Node.EventType.TOUCH_START,(e:EventTouch)=>{e.propagationStopped=true;});
-  this.box(this.overlay,0,0,610,650,white,45);
+  this.box(this.overlay,0,0,610,650,panel,45);
   this.label(this.overlay,title,0,245,46);
   this.label(this.overlay,subtitle,0,155,28,muted,540,110);
   return this.overlay;
@@ -302,7 +351,8 @@ export class GameRoot extends Component {
   const s=this.session;if(!s)return;
   if(s.phase==='won'){
    if(!this.resolved){this.resolved=true;this.winCoins=this.save.win(s.level.id,s.stars,s.level.challenge);this.audio.play('win');}
-   const m=this.modal('清场成功',(this.winCoins===null?'存档写入失败':'金币 +'+this.winCoins));
+   const m=this.modal(this.shotCount===1?'一炮全清！':'清场成功',(this.winCoins===null?'存档写入失败':'金币 +'+this.winCoins)+'  ·  '+this.score+' PTS');
+   this.label(m,'最高连击 ×'+this.bestCombo+'  /  发射 '+this.shotCount+' 次',0,99,24,mint,550,48);
    this.label(m,'★'.repeat(s.stars)+'☆'.repeat(3-s.stars),0,205,36,new Color(244,174,41),500,50);
    if(!this.doubled&&this.winCoins&&this.winCoins>0){for(let i=0;i<8;i++){
     const coin=this.graphic(m,'Coin',-140+i*40,255);

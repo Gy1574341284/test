@@ -13,7 +13,7 @@ const {GameSession}=await import(pathToFileURL(path.join(temp,'model/GameSession
 const {SaveService}=await import(pathToFileURL(path.join(temp,'services/SaveService.mjs')).href);
 const {AdService}=await import(pathToFileURL(path.join(temp,'services/AdService.mjs')).href);
 let n=0;async function t(name,test){await test();console.log('PASS '+name);n++;}
-const level=JSON.parse(fs.readFileSync(path.join(root,'assets/resources/levels/chapter-01.json'),'utf8'))[0];
+const level={id:1,ammo:3,targetCount:5,targets:[['T01',15,30,'橙',1],['T02',29,30,'黄',1],['T03',43,30,'绿',1],['T04',57,30,'紫',1],['T05',71,30,'蓝',1]]};
 await t('normal reaction resolves only after the queued steps',()=>{const s=new GameSession(level);assert.equal(s.ammo,3);assert.ok(s.fire());s.damage('T03',1,15.6);assert.equal(s.remaining,4);assert.equal(s.phase,'flight');for(let i=0;i<25;i++)s.step(false,15.6);assert.equal(s.remaining,0);assert.equal(s.phase,'won');assert.equal(s.stars,3);});
 await t('pause and resume freeze logical tick',()=>{const s=new GameSession(level);s.fire();s.step(true,15.6);s.pause();const tick=s.tick;s.step(true,15.6);assert.equal(s.tick,tick);s.resume();s.step(true,15.6);assert.equal(s.tick,tick+1);});
 await t('last ball loses only after quiet then one revival',()=>{const s=new GameSession({...level,ammo:1});s.fire();for(let i=0;i<35;i++)s.step(false,15.6);assert.equal(s.phase,'flight');s.step(false,15.6);assert.equal(s.phase,'lost');assert.ok(s.revive());assert.equal(s.ammo,2);assert.equal(s.stars,1);assert.equal(s.revive(),false);});
