@@ -1,0 +1,1188 @@
+{
+  "source": "一炮全清_500关_AI开发规格书.txt",
+  "total": 500,
+  "totalTargets": 6250,
+  "checks": [
+    "level sequence",
+    "target count",
+    "key and secondary references",
+    "target center within x12..88 y24..88",
+    "target distance ≥ 8"
+  ],
+  "geometryIssues": [
+    {
+      "id": 44,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 84,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 94,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 124,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 134,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 144,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 164,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 174,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 184,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 194,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 196,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 204,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 214,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 224,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 234,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 236,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 244,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 246,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 254,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 264,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 274,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 276,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 284,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 286,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 294,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 296,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 304,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 314,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 316,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 324,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 326,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 334,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 336,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 344,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 346,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 354,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 356,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 364,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 366,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 374,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 376,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 384,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 386,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 394,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 396,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 404,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 406,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 414,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 416,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 424,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 426,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 434,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 436,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 444,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 446,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 454,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 456,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 464,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 466,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 474,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 476,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 484,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 486,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 494,
+      "issues": [
+        "T12 out of zone"
+      ]
+    },
+    {
+      "id": 496,
+      "issues": [
+        "T12 out of zone"
+      ]
+    }
+  ],
+  "verifiedSolutions": 0,
+  "corrections": [
+    {
+      "id": 44,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 84,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 94,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 124,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 134,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 144,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 164,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 174,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 184,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 194,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 196,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 204,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 214,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 224,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 234,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 236,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 244,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 246,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 254,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 264,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 274,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 276,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 284,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 286,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 294,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 296,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 304,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 314,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 316,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 324,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 326,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 334,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 336,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 344,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 346,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 354,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 356,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 364,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 366,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 374,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 376,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 384,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 386,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 394,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 396,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 404,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 406,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 414,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 416,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 424,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 426,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 434,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 436,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 444,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 446,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 454,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 456,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 464,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 466,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 474,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 476,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 484,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 486,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    },
+    {
+      "id": 494,
+      "target": "T12",
+      "before": [
+        90,
+        54
+      ],
+      "after": [
+        88,
+        54
+      ]
+    },
+    {
+      "id": 496,
+      "target": "T12",
+      "before": [
+        91,
+        45
+      ],
+      "after": [
+        88,
+        45
+      ]
+    }
+  ],
+  "remainingGeometryIssues": 0
+}

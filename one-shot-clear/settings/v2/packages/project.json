@@ -1,0 +1,24 @@
+{
+  "__version__": "1.0.1",
+  "general": {
+    "designResolution": {
+      "width": 720,
+      "height": 1280,
+      "fitHeight": true,
+      "fitWidth": true
+    }
+  },
+  "physics": {
+    "gravity": {
+      "x": 0,
+      "y": 0
+    },
+    "allowSleep": true,
+    "fixedTimeStep": 0.016666666666666666,
+    "maxSubSteps": 4,
+    "autoSimulation": false,
+    "collisionMatrix": {
+      "0": 1
+    }
+  }
+}
