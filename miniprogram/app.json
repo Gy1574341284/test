@@ -1,8 +1,0 @@
-{
-  "pages": ["pages/index/index"],
-  "window": {
-    "navigationStyle": "custom",
-    "backgroundColor": "#06091A",
-    "backgroundTextStyle": "dark"
-  }
-}
