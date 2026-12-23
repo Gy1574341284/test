@@ -116,7 +116,7 @@ try{
  // Do not solve levels again: replay the exact previously published inputs and compare stored results.
  const which=process.argv.indexOf('--pinned');
  if(which>=0){
-  const reports=process.argv[which+1]||path.join(root,'docs/replay-candidates');
+  const arg=process.argv[which+1],reports=arg&&!arg.startsWith('--')?arg:path.join(root,'docs/replay-candidates');
   const rows=[];let seen=0,shots=0,contacts=0;
   function full(l,p,fps){
    resetTestPhysics();const s=new GameSession(l),w=new PhysicsWorld(rootNode,s,()=>{}),fx=new MechanismFX(w),listener=w.onMechanism;

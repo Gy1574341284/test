@@ -133,6 +133,7 @@ globalThis.fetch=async url=>{
 };
 try{
  resetTestPhysics();app.onLoad();
+ dispatch('pointerdown',360,1162);dispatch('pointerup',360,1162); // classic mode switch, both saves remain independent
  dispatch('pointerdown',360,805);dispatch('pointerup',360,805);await new Promise(r=>setImmediate(r));
  assert.equal(app.session?.phase,'ready','home "继续挑战" actually entered the level');
  for(let i=0;i<45;i++)app.update(1/60);

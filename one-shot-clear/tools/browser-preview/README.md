@@ -4,3 +4,7 @@
 在本目录安装独立测试依赖（npm install --ignore-scripts），运行 npm run preview，打开 http://127.0.0.1:8765。只监听本机；不公开发布，不生成 Cocos 构建目录。测试预览的开发存档与正式版隔离。
 
 V0.5：录制画面按钮可录制实际游戏画布并下载 WebM（不录声音），便于逐帧检查粒子和结算。退出录制只停止画布捕获，不影响存档。建议检查第 4、9 关的连锁，第 151 关的支撑倒塌，第 301 关的磁力和第 401 关的复合机关。具体自动检查命令参见 `../../docs/v05-animation-verification.md`。
+
+V0.7：跳转 1–10 为新拆塔模式，点击「经典」打开原版对应关，11–500 保留原版。两种模式独立存档。
+
+V0.8：第2–10关各有免费道具教学；最多双槽、首次真实发射后锁定，正常/低画质均保留道具标记。专项运行：`node test-tower-props.mjs`、`node test-tower-economy.mjs`、`node test-tower-prop-vfx.mjs`、`node test-tower-entry.mjs`。

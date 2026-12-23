@@ -6,6 +6,8 @@ export interface AimShot { angle:number; speed:number }
 interface Options {
     toLocal:(uiX:number, uiY:number)=>Point|undefined;
     canAim:()=>boolean;
+    /** Default legacy launcher; tower levels can move it to an open launch lane. */
+    origin?:Point;
     onAim:(shot:AimShot)=>void;
     onRelease:(shot:AimShot)=>void;
     onCancel:()=>void;
@@ -64,7 +66,7 @@ export class LaunchInput {
 
     private begin(kind:'touch'|'mouse', id:number, p:Point):void {
         if (this.active || !this.o.canAim() || p.x<0 || p.x>600 || p.y<0 || p.y>600 ||
-            Math.hypot(p.x-300,p.y-30)>115) { return; }
+            Math.hypot(p.x-(this.o.origin?.x??300),p.y-(this.o.origin?.y??30))>115) { return; }
         // The press must hit the launcher. All following positions may lie outside the board.
         const shot={angle:Math.PI/2,speed:20};
         this.active={kind,id,start:{x:p.x,y:p.y},shot,mirror:false,born:Date.now()};

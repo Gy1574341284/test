@@ -7,6 +7,8 @@ export const COLORS: Record<string,Color> = {
 };
 export type Material = 'glass'|'brick'|'ice'|'metal';
 type Pt = {x:number;y:number};
+export interface FlightMarks {pierce?:boolean;magnet?:boolean;chain?:boolean}
+export interface PropContactCue {prop:Prop;x:number;y:number;tx?:number;ty?:number;radius?:number}
 const materials:Material[]=['glass','brick','ice','metal'];
 /** Stable across a replay/restore; adjacent targets read as different materials. */
 export function materialFor(levelId:number,index:number):Material {
@@ -15,8 +17,9 @@ export function materialFor(levelId:number,index:number):Material {
 const PI=Math.PI, TAU=PI*2, W=new Color(253,255,255), CY=new Color(89,240,255),
  GOLD=new Color(255,200,69), LILAC=new Color(219,143,255), CORAL=new Color(255,108,124),
  ICE=new Color(160,229,255), SLATE=new Color(119,163,184), NAVY=new Color(16,42,67), MINT=new Color(92,255,181);
-const IRIS=new Color(117,101,249);
-const castColor:Record<Prop,Color>={ammo:MINT,power:GOLD,aim:CY,split:LILAC,freeze:ICE,undo:CORAL};
+const IRIS=new Color(117,101,249),JADE=new Color(22,164,144),DENIM=new Color(65,82,147),
+ RED=new Color(234,81,71),TANGERINE=new Color(240,134,47),PLUM=new Color(84,58,80),PAPER=new Color(255,244,201);
+const castColor:Record<Prop,Color>={ammo:MINT,power:GOLD,aim:CY,split:LILAC,freeze:ICE,undo:CORAL,pierce:JADE,magnet:DENIM,chain:TANGERINE};
 const sat=(v:number)=>Math.max(0,Math.min(1,v));
 const smooth=(v:number)=>{const k=sat(v);return k*k*(3-2*k);};
 const alpha=(c:Color,a:number)=>new Color(c.r,c.g,c.b,Math.round(Math.max(0,Math.min(255,a))));
@@ -41,6 +44,8 @@ const glassHull=[-1,-.17,-.57,-.76,.44,-.87,1,-.15,.6,.86,-.51,.84];
 const starShape=[0,1,.17,.18,1,0,.17,-.18,0,-1,-.17,-.18,-1,0,-.17,.18];
 const tri=[-1,-.7,.38,-.48,1,1], block=[-.8,-.58,.8,-.58,.8,.58,-.8,.58], iceShape=[-1,-.25,-.47,-.9,.6,-.72,.93,.02,.3,.89,-.6,.7],
  nut=[-.9,0,-.5,-.78,.5,-.78,.9,0,.5,.78,-.5,.78], tip=[0,1,-.55,-.5,.55,-.5], chevron=[-.9,-.72,-.28,-.72,.8,0,-.28,.72,-.9,.72,.06,0];
+const nib=[1,0,-.72,.71,-.46,0,-.72,-.71],fold=[1,0,-.46,0,-.72,-.71],
+ flash=[.96,.80,.11,.47,.07,.99,-.27,.46,-.84,.57,-.48,.02,-.89,-.29,-.33,-.31,-.27,-.94,.12,-.53,.62,-.74,.48,-.19,.95,-.07,.50,.19];
 function star(g:Graphics,x:number,y:number,r:number,c:Color,ratio=1,rot=0){form(g,x,y,rot,r*ratio,r,starShape,c);}
 function core(g:Graphics,x:number,y:number,r:number,c:Color,t:number,low:boolean){
  const glow=low?3:6;
@@ -52,7 +57,7 @@ function core(g:Graphics,x:number,y:number,r:number,c:Color,t:number,low:boolean
  star(g,x-r*.22,y+r*.32,r*.32,W,.83,.12);
 }
 interface Particle extends Pt {vx:number;vy:number;age:number;ttl:number;size:number;rot:number;spin:number;bounced:boolean;kind:'spark'|'dust'|Material;color:Color}
-interface Event extends Pt {kind:'hit'|'release'|'link'|'tier'|Prop;age:number;ttl:number;color:Color;angle:number;power:number;fromX:number;fromY:number;surface?:Material}
+interface Event extends Pt {kind:'hit'|'release'|'link'|'tier'|'propCue'|Prop;age:number;ttl:number;color:Color;angle:number;power:number;fromX:number;fromY:number;surface?:Material;cue?:Prop}
 interface Rebound {id:string|number;at:number}
 
 /** Board-local visual clock. It never changes the game session or the fixed physics timestep. */
@@ -119,7 +124,7 @@ export class EffectPool {
   const n=this.low()?7:14;for(let i=0;i<n;i++){const a=angle+(.52+this.random()*.83)*(i%2?1:-1);this.spawn(x,y,a,90+p*80+this.random()*140,2+this.random()*2,.26+this.random()*.2,color,'spark');}
  }
  /** Tapered segmented ribbon follows real recorded positions, including a ricochet rather than cutting across it. */
- trail(g:Graphics,x:number,y:number,history:ReadonlyArray<Pt>,color:Color,powered=false,split=false){
+ trail(g:Graphics,x:number,y:number,history:ReadonlyArray<Pt>,color:Color,powered=false,split=false,flags?:FlightMarks){
   const low=this.low(),n=history.length,head={x,y},last=n?history[n-1]:head;
   const right=n&&Math.hypot(last.x-x,last.y-y)<.5?n-1:n,at=(i:number):Pt=>i===right?head:history[i];
   let speed=0,samples=0;for(let i=right;i>Math.max(0,right-3);i--){const a=at(i),b=at(i-1);speed+=Math.hypot(a.x-b.x,a.y-b.y);samples++;}
@@ -138,6 +143,45 @@ export class EffectPool {
   }
   const r=powered?16:split?11:13;if(powered){ring(g,x,y,r+4+Math.sin(this.clock*9)*2,alpha(GOLD,180),2);}
   core(g,x,y,r,ink,this.clock*4,low);
+  if(flags&&(flags.pierce||flags.magnet||flags.chain)){
+   // Use the last travelled segment, never a launcher angle, so the marks turn with a ricochet.
+   let a=PI/2;for(let i=right;i>Math.max(0,right-4);i--){const p=at(i),q=at(i-1),dx=p.x-q.x,dy=p.y-q.y,d=dx*dx+dy*dy;
+    if(d>.25&&d<14400){a=Math.atan2(dy,dx);break;}}
+   this.drawFlightMarks(g,x,y,a,r,flags);
+  }
+ }
+ /** Printed silhouettes stay readable over pale scenery, in grayscale, and on small split balls. */
+ private drawFlightMarks(g:Graphics,x:number,y:number,a:number,r:number,flags:FlightMarks){
+  const t=this.clock,low=this.low(),dx=Math.cos(a),dy=Math.sin(a),nx=-dy,ny=dx;
+  if(flags.pierce){
+   // A mint folded-paper tip, not another circular glow. The small rear chevrons follow the real heading.
+   const cx=x+dx*(r*.72+1),cy=y+dy*(r*.72+1);
+   form(g,cx,cy,a,r*.99,r*.94,nib,PLUM);form(g,cx,cy,a,r*.80,r*.70,nib,JADE);
+   form(g,cx,cy,a,r*.78,r*.65,fold,PAPER);
+   for(let i=0;i<(low?1:2);i++){const gap=r+5+i*7+1.5*Math.sin(t*9);
+    form(g,x-dx*gap,y-dy*gap,a,4.8,5.7,chevron,alpha(JADE,218-i*45));}
+  }
+  if(flags.magnet){
+   const rr=r+3.3,turn=a+Math.sin(t*5)*.11,off=.78;
+   arc(g,x,y,rr,rr,turn+off,turn+TAU-off,PLUM,5.3,low?10:16);
+   arc(g,x,y,rr,rr,turn+off,turn+PI,RED,3.5,low?6:9);
+   arc(g,x,y,rr,rr,turn+PI,turn+TAU-off,DENIM,3.5,low?6:9);
+   for(const side of [-1,1]){const u=turn+side*off;disc(g,x+Math.cos(u)*rr,y+Math.sin(u)*rr,2.55,PAPER);}
+   // Local field marks only. Longer lines are reserved for actual metal contacts from the world.
+   const pulse=(t*1.30)%1;
+   for(const side of [-1,1]){const u=a+side*1.65,rx=r*(1.42+.40*pulse);
+    arc(g,x,y,rx,rx,u-.37,u+.37,alpha(side>0?RED:DENIM,160*(1-pulse)+22),1.65,5);}
+  }
+  if(flags.chain){
+   // Festive braided fuse and one ticking paper spark; the wick comes from a different quadrant than the nib.
+   const off=r*.74,u=r*.60,ax=x-dx*u+nx*off,ay=y-dy*u+ny*off;
+   const bx=ax-dx*5+nx*3,by=ay-dy*5+ny*3,ex=bx-dx*7-nx*1.5,ey=by-dy*7-ny*1.5;
+   g.strokeColor=PLUM;g.lineWidth=4;g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(ex,ey);g.stroke();
+   line(g,ax,ay,bx,by,PAPER,2);line(g,bx,by,ex,ey,TANGERINE,2);
+   const rr=4.7+1.6*Math.sin(t*13),spin=t*2.2;
+   form(g,ex,ey,spin,rr+1,rr+1,flash,PLUM);form(g,ex,ey,spin,rr,rr,flash,GOLD);
+   disc(g,ex,ey,1.45,PAPER);if(!low){const u=a+PI+.5*Math.sin(t*10);star(g,ex+5*Math.cos(u),ey+5*Math.sin(u),1.85,RED);}
+  }
  }
  /** Intact surface cues leave the central toy/readout readable. Reuse this same material for the break. */
  surface(g:Graphics,x:number,y:number,r:number,material:Material){
@@ -157,18 +201,18 @@ export class EffectPool {
    line(g,x-r*.42,y-r*.25,x+r*.42,y-r*.25,alpha(SLATE,185),1.25);
   }
  }
- burst(x:number,y:number,color:Color,combo:number,dead:boolean,material:Material='glass',id?:string|number){
+ burst(x:number,y:number,color:Color,combo:number,dead:boolean,material:Material='glass',id?:string|number,tumble=false){
   const low=this.low(),k=dead?Math.min(1,.47+.055*combo):.24,angle=this.random()*TAU;
   this.room(dead?(low?6:12):(low?2:3));this.hitAt=this.clock;this.hitPower=Math.max(.9,k*(low?2.9:4.1));
   if(id!==undefined){const old=this.rebounds.findIndex(h=>h.id===id);if(old>=0){this.rebounds.splice(old,1);}if(this.rebounds.length>=16){this.rebounds.shift();}this.rebounds.push({id,at:this.clock});}
-  if(dead&&combo>1&&this.clock-this.lastDead<.6&&Math.hypot(x-this.lastX,y-this.lastY)>3){
+  if(dead&&!tumble&&combo>1&&this.clock-this.lastDead<.6&&Math.hypot(x-this.lastX,y-this.lastY)>3){
    this.event('link',x,y,.37,mix(color,combo>=7?GOLD:W,.5),angle,k,this.lastX,this.lastY);
   }
-  this.event('hit',x,y,dead?.59:.28,color,angle,k).surface=dead?material:undefined;
+  this.event('hit',x,y,dead?.59:.28,color,angle,k).surface=dead&&!tumble?material:undefined;
   if(dead){
    this.lastX=x;this.lastY=y;this.lastDead=this.clock;this.count=combo;this.comboAt=this.clock;
    if(combo===5||combo===8||(combo>=12&&combo%4===0)){this.event('tier',x,y,.70,combo>=12?LILAC:combo>=8?GOLD:MINT,angle,k);}
-   const count=low?5:9,base=material==='ice'?mix(color,ICE,.62):material==='metal'?mix(color,SLATE,.67):color;
+   const count=tumble?0:low?5:9,base=material==='ice'?mix(color,ICE,.62):material==='metal'?mix(color,SLATE,.67):color;
    for(let i=0;i<count;i++){
     const a=angle+(i+.46*this.random())*TAU/count,speed=80+this.random()*(material==='metal'?185:155);
     this.spawn(x,y,a,speed,material==='glass'?5+this.random()*7:material==='brick'?5+this.random()*5:4+this.random()*7,.43+this.random()*.4,base,material);
@@ -199,6 +243,19 @@ export class EffectPool {
  prop(kind:Prop,x=300,y=30){
   const c=castColor[kind];if(!c){return;}this.event(kind,x,y,kind==='freeze'?1.12:kind==='aim'?.98:.84,c);
   if(kind==='power'||kind==='split'){const n=this.low()?6:12;for(let i=0;i<n;i++){this.spawn(x,y+.5,PI*i/(n-1),46+this.random()*83,2+this.random()*1.6,.25+this.random()*.24,c,'spark');}}
+ }
+ /** Actual world notifications only: the renderer never chooses a victim or triggers a chain itself. */
+ propContact({prop,x,y,tx,ty,radius}:PropContactCue){
+  if(!Number.isFinite(x)||!Number.isFinite(y)||!['pierce','magnet','chain','freeze'].includes(prop)){return;}
+  const ex=Number.isFinite(tx)&&Number.isFinite(ty)?tx!:x,ey=Number.isFinite(tx)&&Number.isFinite(ty)?ty!:y;
+  const a=ex===x&&ey===y?PI*.34:Math.atan2(ey-y,ex-x),c=castColor[prop];
+  const cap=this.low()?3:6;
+  if(this.events.filter(ev=>ev.kind==='propCue').length>=cap){
+   let at=this.events.findIndex(ev=>ev.kind==='propCue'&&ev.cue===prop);
+   if(at<0){at=this.events.findIndex(ev=>ev.kind==='propCue');}this.events.splice(at,1);
+  }
+  const range=Number.isFinite(radius)?Math.max(0,Math.min(240,radius!)):0;
+  this.event('propCue',x,y,prop==='chain'?.47:prop==='magnet'?.25:.31,c,a,range,ex,ey).cue=prop;
  }
  /** Called once, at the last target's actual position; no mutation of world/simulation time. */
  finale(x:number,y:number){
@@ -248,6 +305,78 @@ export class EffectPool {
    if(!low){for(let j=1;j<4;j++){const th=a+.72+j*.28,rr=r+(j-2)*1.6;disc(g,x+Math.cos(th)*rr,cy+Math.sin(th)*rr,3.6-.6*j,alpha(c,op*(1-j*.2)));}arc(g,x,cy,r*.77,r*.77,a+2.5,a+5.25,alpha(c,op*.46),1.7,9);}
    arc(g,x,cy,r,r,a+.72,a+TAU-.22,alpha(c,op),3.2,19);form(g,x+Math.cos(a+.72)*r,cy+Math.sin(a+.72)*r,a+.72+PI,6,7,tip,alpha(W,op));
    for(let j=0;j<2;j++){form(g,x+(j-.5)*10,cy,PI,6,8,chevron,alpha(c,op));}
+  }else if(kind==='pierce'){
+   // A paper nib threads three eyelets in succession. The hole, not the whole block, lights up.
+   const a=PI*.41,dx=Math.cos(a),dy=Math.sin(a),d=8+67*ease,xx=x+d*dx,yy=y+d*dy;
+   for(let j=0;j<3;j++){const q=23+j*16,px=x+dx*q,py=y+dy*q,h=sat(1-Math.abs(d-q)/15),rr=8+h*4;
+    arc(g,px,py,rr*.44,rr*1.28,0,TAU,alpha(PLUM,op*.75),3.5,low?8:12,a);
+    arc(g,px,py,rr*.44,rr*1.28,0,TAU,alpha(h>.16?PAPER:JADE,op),1.9,low?8:12,a);
+    if(!low&&h>.1){for(const side of [-1,1]){star(g,px-dy*side*(rr+4),py+dx*side*(rr+4),4*h,alpha(PAPER,op),.74,a);}}
+   }
+   form(g,xx,yy,a,15,10,nib,alpha(PLUM,op));form(g,xx,yy,a,12,7.8,nib,alpha(c,op));form(g,xx,yy,a,11.6,7.3,fold,alpha(PAPER,op));
+   const q=Math.max(0,d-17);form(g,x+q*dx,y+q*dy,a,5,6,chevron,alpha(c,op*.93));
+  }else if(kind==='magnet'){
+   // A painted horseshoe with opposite poles. Stamped iron washers move inward instead of a generic radial burst.
+   const cy=y+31,tilt=PI/2+.15*Math.sin(k*TAU),rr=13+4*Math.sin(k*PI),open=.58;
+   arc(g,x,cy,rr,rr,tilt+open,tilt+TAU-open,alpha(PLUM,op),9.1,low?12:18);
+   arc(g,x,cy,rr,rr,tilt+open,tilt+PI,alpha(RED,op),6.3,8);
+   arc(g,x,cy,rr,rr,tilt+PI,tilt+TAU-open,alpha(DENIM,op),6.3,8);
+   for(const side of [-1,1]){const th=tilt+side*open;disc(g,x+Math.cos(th)*rr,cy+Math.sin(th)*rr,3.65,alpha(PAPER,op));}
+   for(let j=0;j<(low?2:3);j++){const v=(k*1.48+j*.31)%1,u=1-smooth(v),side=j%2?1:-1,
+    px=x+side*(12+u*(j===2?39:32))+Math.sin(v*PI)*5,py=cy+12+u*(28+j*7),s=2.8+u*2;
+    form(g,px,py,v*4+j,s,s,nut,alpha(PLUM,op*(.6+.4*v)));disc(g,px,py,s*.35,alpha(PAPER,op));
+    if(!low){arc(g,x+side*11,cy+12,17+u*18,11+u*11,side>0?.25:PI*.59,side>0?1.28:PI*.90,
+      alpha(side>0?RED:DENIM,op*(.2+.22*v)),1.5,7);}
+   }
+  }else if(kind==='chain'){
+   // The fuse visibly travels along three little party-popper tags; only one starburst crests at a time.
+   const r=1.2+ease*.1,px=[x-25*r,x,x+26*r],py=[y+23,y+48,y+69],travel=k*3.1;
+   for(let j=0;j<2;j++){line(g,px[j],py[j],px[j+1],py[j+1],alpha(PLUM,op*.65),3.8);
+    const u=sat(travel-j);if(u>0){line(g,px[j],py[j],px[j]+(px[j+1]-px[j])*u,py[j]+(py[j+1]-py[j])*u,alpha(TANGERINE,op),2.25);}}
+   for(let j=0;j<3;j++){const z=sat(travel-j),burst=Math.sin(z*PI);
+    if(burst>.04){const rr=6+15*z;
+     form(g,px[j],py[j],.12*j+z*.25,rr,rr,flash,alpha(RED,op*burst));form(g,px[j],py[j],.12*j+z*.25,rr*.69,rr*.69,flash,alpha(GOLD,op*burst));}
+    const s=6.2+burst*2;form(g,px[j],py[j],j*.82,s,s,nut,alpha(PLUM,op));
+    form(g,px[j],py[j],j*.82,s*.72,s*.72,nut,alpha(z>0?TANGERINE:RED,op));
+    if(!low||burst>.14){star(g,px[j],py[j],2.45+burst,alpha(PAPER,op));}
+   }
+  }
+ }
+ /** Localized physical response. The distance and endpoints come from the simulation, never random screen positions. */
+ private drawPropCue(g:Graphics,e:Event,k:number){
+  const {x,y,angle:a,fromX:tx,fromY:ty}=e,f=1-k,low=this.low(),z=1-f*f,op=235*f,dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy);
+  if(e.cue==='pierce'){
+   const cx=x+Math.cos(a)*5*z,cy=y+Math.sin(a)*5*z,r=7+13*z;
+   for(const side of [-1,1]){const th=side>0?0:PI;
+    arc(g,cx,cy,r*.38,r,th+.14,th+PI-.14,alpha(PLUM,op*.76),3.4,low?6:9,a);
+    arc(g,cx,cy,r*.38,r,th+.14,th+PI-.14,alpha(side>0?JADE:PAPER,op),1.9,low?6:9,a);
+   }
+   for(let j=0;j<(low?2:4);j++){const side=j%2?1:-1,u=a+side*(.62+Math.floor(j/2)*.72),r=10+14*z;
+    line(g,cx+Math.cos(u)*r,cy+Math.sin(u)*r,cx+Math.cos(u)*(r+6*f),cy+Math.sin(u)*(r+6*f),alpha(JADE,op),2);}
+  }else if(e.cue==='magnet'){
+   if(d<1){ring(g,x,y,5+9*z,alpha(DENIM,op),2);return;}
+   const nx=-dy/d,ny=dx/d,mag=Math.min(10,d*.12);
+   for(let j=0;j<(low?1:2);j++){const s=j?-1:1;g.strokeColor=alpha(j?RED:DENIM,op*(j?.68:.82));g.lineWidth=low?1.9:1.65;
+    for(let i=0;i<=8;i++){const u=i/8,h=s*Math.sin(PI*u)*mag*(.68+.32*f),xx=x+dx*u+nx*h,yy=y+dy*u+ny*h;
+     if(i){g.lineTo(xx,yy);}else{g.moveTo(xx,yy);}}g.stroke();}
+   const u=1-smooth(k);disc(g,x+u*dx,y+u*dy,2.9,alpha(PLUM,op));disc(g,x+u*dx,y+u*dy,1.7,alpha(PAPER,op));
+  }else if(e.cue==='chain'){
+   if(d>2){const u=sat(k/.44);
+    line(g,x,y,x+dx*u,y+dy*u,alpha(PLUM,op*.73),3.2);line(g,x,y,x+dx*u,y+dy*u,alpha(GOLD,op),1.65);
+    form(g,x+dx*u,y+dy*u,k*2,5*f+2,5*f+2,flash,alpha(TANGERINE,op));
+   }
+   // Ignition can arrive as a line alone. A circular wave is shown only with a real impulse radius.
+   if(e.power>0){const r=e.power*z,segments=low?4:7;
+    for(let j=0;j<segments;j++){const th=TAU*j/segments+.16,span=TAU/segments*.65;
+     arc(g,x,y,r,r,th,th+span,alpha(PLUM,op*.42),3.6,low?6:9);
+     arc(g,x,y,r,r,th,th+span,alpha(j%2?GOLD:TANGERINE,op),2.1,low?6:9);}
+    if(k<.46){const rr=12*(1-k/.46)+2;form(g,x,y,k,rr,rr,flash,alpha(TANGERINE,op));star(g,x,y,rr*.65,alpha(PAPER,op));}
+   }
+  }else if(e.cue==='freeze'){
+   const r=8+14*z;for(let j=0;j<(low?3:5);j++){const th=j*TAU/(low?3:5)+.2,u=th+.4;
+    const mx=x+Math.cos(th)*r*.56,my=y+Math.sin(th)*r*.56;
+    line(g,x,y,mx,my,alpha(DENIM,op*.89),2.5);
+    line(g,mx,my,mx+Math.cos(u)*r*.47,my+Math.sin(u)*r*.47,alpha(ICE,op),2.1);}
   }
  }
  private drawEvent(g:Graphics,e:Event){
@@ -271,6 +400,7 @@ export class EffectPool {
    if(hi>lo){for(let pass=0;pass<(low?1:2);pass++){g.strokeColor=pass?alpha(W,200*f):alpha(c,(low?216:95)*f);g.lineWidth=pass?1.6:low?2.5:5;const a=e.angle;
     for(let i=0;i<=8;i++){const u=lo+(hi-lo)*i/8,b=Math.sin(u*PI)*Math.sin(u*PI*5+a)*Math.min(8,d*.08)*(1-k*.5),xx=e.fromX+dx*u+nx*b,yy=e.fromY+dy*u+ny*b;if(i){g.lineTo(xx,yy);}else{g.moveTo(xx,yy);}}g.stroke();}
     if(hi<1){star(g,e.fromX+dx*hi,e.fromY+dy*hi,5*f+1,alpha(W,180*f));}}
+  }else if(e.kind==='propCue'){this.drawPropCue(g,e,k);
   }else if(e.kind==='tier'){
    const n=low?6:10,r=24+z*80;for(let j=0;j<n;j++){const a=j*TAU/n+e.angle+k*.14;form(g,x+Math.cos(a)*r,y+Math.sin(a)*r,a-PI/2,2+2*f,6+9*f,starShape,alpha(c,220*f));}
   }else{this.drawCast(g,e,k,f);}

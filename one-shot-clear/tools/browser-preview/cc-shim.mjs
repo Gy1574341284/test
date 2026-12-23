@@ -71,10 +71,17 @@ export function tween(node){let delay=0,ms=0,props=null,callback=()=>{};const ch
 export const ERigidBody2DType={Static:0,Kinematic:1,Dynamic:2};
 export const Contact2DType={BEGIN_CONTACT:'begin'};
 export class RigidBody2D extends Component{
- constructor(){super();this._type=0;this.gravityScale=0;this.fixedRotation=true;this.allowSleep=true;this.linearDamping=0;this.bullet=false;this._body=null;}
+ constructor(){super();this._type=0;this.gravityScale=0;this.fixedRotation=true;this.allowSleep=true;this.linearDamping=0;this.angularDamping=0;this.awakeOnLoad=true;this.bullet=false;this._body=null;}
  get type(){return this._type}set type(v){this._type=v;this._body?.SetType(v);}
  get linearVelocity(){const v=this._body?.GetLinearVelocity();return new Vec2(v?.x||0,v?.y||0)}
  set linearVelocity(v){this._body?.SetLinearVelocity(new b2.Vec2(v.x,v.y));}
+ // Creator 3.8.5 exposes angular velocity in rad/s (Node.angle, by contrast, is degrees).
+ get angularVelocity(){return this._body?.GetAngularVelocity()||0;}
+ set angularVelocity(v){this._body?.SetAngularVelocity(v);}
+ isAwake(){return !!this._body?.IsAwake();}
+ sleep(){this._body?.SetAwake(false);}
+ wakeUp(){this._body?.SetAwake(true);}
+ getMass(){return this._body?.GetMass()||0;}
 }
 class Collider extends Component{constructor(){super();this.radius=1;this.size=new Size(1,1);this.restitution=0;this.friction=0;this.density=0;this.handlers={};}on(e,f){this.handlers[e]=f;}}
 export class CircleCollider2D extends Collider{}
@@ -91,15 +98,15 @@ const physics={
  set gravity(v){world.SetGravity(new b2.Vec2(v.x/32,v.y/32));},
  physicsWorld:{
   syncSceneToPhysics(){},
-  syncPhysicsToScene(){for(const [node,rb] of bodyNodes){const p=rb._body.GetPosition();node.position=new Vec3(p.x*32,p.y*32,0);}}
+  syncPhysicsToScene(){for(const [node,rb] of bodyNodes){const p=rb._body.GetPosition();node.position=new Vec3(p.x*32,p.y*32,0);node.angle=rb._body.GetAngle()*180/Math.PI;}}
  },
- activate(n){const rb=n.getComponent(RigidBody2D);if(!rb||rb._body)return;const bodyDef=new b2.BodyDef();Object.assign(bodyDef,{type:rb.type,position:new b2.Vec2(n.position.x/32,n.position.y/32),angle:n.angle*Math.PI/180,gravityScale:rb.gravityScale,fixedRotation:rb.fixedRotation,allowSleep:rb.allowSleep,linearDamping:rb.linearDamping,bullet:rb.bullet});
+ activate(n){const rb=n.getComponent(RigidBody2D);if(!rb||rb._body)return;const bodyDef=new b2.BodyDef();Object.assign(bodyDef,{type:rb.type,position:new b2.Vec2(n.position.x/32,n.position.y/32),angle:n.angle*Math.PI/180,gravityScale:rb.gravityScale,fixedRotation:rb.fixedRotation,allowSleep:rb.allowSleep,linearDamping:rb.linearDamping,angularDamping:rb.angularDamping,awake:rb.awakeOnLoad,bullet:rb.bullet});
  const body=world.CreateBody(bodyDef);rb._body=body;bodyNodes.set(n,rb);
  for(const c of n.components.filter(c=>c instanceof Collider)){let shape;if(c instanceof CircleCollider2D){shape=new b2.CircleShape();shape.m_radius=c.radius/32}else{shape=new b2.PolygonShape();shape.SetAsBox(c.size.width/64,c.size.height/64);}
  const def=new b2.FixtureDef();Object.assign(def,{shape,density:c.density,friction:c.friction,restitution:c.restitution});const fixture=body.CreateFixture(def);fixtureMap.set(fixture,c);c._fixture=fixture;}
  },
  deactivate(n){const rb=bodyNodes.get(n);if(rb){for(const c of n.components.filter(c=>c instanceof Collider))fixtureMap.delete(c._fixture);world.DestroyBody(rb._body);rb._body=null;bodyNodes.delete(n);}},
- step(dt){for(const rb of bodyNodes.values()){const b=rb._body;b.SetGravityScale(rb.gravityScale);b.SetLinearDamping(rb.linearDamping);b.SetSleepingAllowed(rb.allowSleep);}world.Step(dt,10,10);}
+ step(dt){for(const rb of bodyNodes.values()){const b=rb._body;b.SetGravityScale(rb.gravityScale);b.SetLinearDamping(rb.linearDamping);b.SetAngularDamping(rb.angularDamping);b.SetSleepingAllowed(rb.allowSleep);}world.Step(dt,10,10);}
 };
 export const PhysicsSystem2D={instance:physics,PHYSICS_BOX2D:true,PHYSICS_BOX2D_WASM:false};
 

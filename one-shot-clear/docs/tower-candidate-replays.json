@@ -1,0 +1,424 @@
+{
+  "scope": "Standard ball only, no props / ads / revival; actual gameplay source with official @cocos/box2d 1.0.1 development adapter. Candidate replays, not Creator/WeChat device certification.",
+  "referenceLowShot": {
+    "angleRad": 0.17,
+    "speed": 23
+  },
+  "referenceMiss": {
+    "angleRad": 2.971592653589793,
+    "speed": 23
+  },
+  "stages": [
+    {
+      "id": 1,
+      "name": "彩虹开张塔",
+      "theme": "parade",
+      "bodies": 31,
+      "dynamicBodies": 30,
+      "goals": 3,
+      "standardBalls": 2,
+      "shots": [
+        {
+          "angleRad": 0.17,
+          "angleDeg": 9.74,
+          "speed": 23
+        }
+      ],
+      "remainingAfter": [
+        0
+      ],
+      "at30": {
+        "phase": "won",
+        "ticks": 43,
+        "ammo": 1
+      },
+      "at60": {
+        "phase": "won",
+        "ticks": 43,
+        "ammo": 1
+      },
+      "sameAllSettledBodyPoses": true,
+      "affectedBodies": 29,
+      "bodiesTravellingOver20px": 24,
+      "lowShotRemaining": 0,
+      "missRemaining": 3,
+      "missMaxGoalDriftPx": 0.72
+    },
+    {
+      "id": 2,
+      "name": "玻璃花房",
+      "theme": "garden",
+      "bodies": 32,
+      "dynamicBodies": 31,
+      "goals": 3,
+      "standardBalls": 2,
+      "shots": [
+        {
+          "angleRad": 0.17,
+          "angleDeg": 9.74,
+          "speed": 23
+        }
+      ],
+      "remainingAfter": [
+        0
+      ],
+      "at30": {
+        "phase": "won",
+        "ticks": 38,
+        "ammo": 1
+      },
+      "at60": {
+        "phase": "won",
+        "ticks": 38,
+        "ammo": 1
+      },
+      "sameAllSettledBodyPoses": true,
+      "affectedBodies": 30,
+      "bodiesTravellingOver20px": 22,
+      "lowShotRemaining": 0,
+      "missRemaining": 3,
+      "missMaxGoalDriftPx": 2.12
+    },
+    {
+      "id": 3,
+      "name": "布谷钟桥",
+      "theme": "river",
+      "bodies": 37,
+      "dynamicBodies": 34,
+      "goals": 3,
+      "standardBalls": 2,
+      "shots": [
+        {
+          "angleRad": 0.1992,
+          "angleDeg": 11.41,
+          "speed": 23
+        },
+        {
+          "angleRad": 0.6823,
+          "angleDeg": 39.09,
+          "speed": 25
+        }
+      ],
+      "remainingAfter": [
+        1,
+        0
+      ],
+      "at30": {
+        "phase": "won",
+        "ticks": 286,
+        "ammo": 0
+      },
+      "at60": {
+        "phase": "won",
+        "ticks": 286,
+        "ammo": 0
+      },
+      "sameAllSettledBodyPoses": true,
+      "affectedBodies": 21,
+      "bodiesTravellingOver20px": 18,
+      "lowShotRemaining": 1,
+      "missRemaining": 3,
+      "missMaxGoalDriftPx": 3.24
+    },
+    {
+      "id": 4,
+      "name": "布丁金字塔",
+      "theme": "bakery",
+      "bodies": 33,
+      "dynamicBodies": 32,
+      "goals": 3,
+      "standardBalls": 2,
+      "shots": [
+        {
+          "angleRad": 0.1837,
+          "angleDeg": 10.53,
+          "speed": 23
+        }
+      ],
+      "remainingAfter": [
+        0
+      ],
+      "at30": {
+        "phase": "won",
+        "ticks": 66,
+        "ammo": 1
+      },
+      "at60": {
+        "phase": "won",
+        "ticks": 66,
+        "ammo": 1
+      },
+      "sameAllSettledBodyPoses": true,
+      "affectedBodies": 23,
+      "bodiesTravellingOver20px": 13,
+      "lowShotRemaining": 0,
+      "missRemaining": 3,
+      "missMaxGoalDriftPx": 0.35
+    },
+    {
+      "id": 5,
+      "name": "跷板邮局",
+      "theme": "post",
+      "bodies": 41,
+      "dynamicBodies": 37,
+      "goals": 3,
+      "standardBalls": 2,
+      "shots": [
+        {
+          "angleRad": 0.3277,
+          "angleDeg": 18.78,
+          "speed": 23
+        },
+        {
+          "angleRad": 0.5072,
+          "angleDeg": 29.06,
+          "speed": 25
+        }
+      ],
+      "remainingAfter": [
+        1,
+        0
+      ],
+      "at30": {
+        "phase": "won",
+        "ticks": 261,
+        "ammo": 0
+      },
+      "at60": {
+        "phase": "won",
+        "ticks": 261,
+        "ammo": 0
+      },
+      "sameAllSettledBodyPoses": true,
+      "affectedBodies": 28,
+      "bodiesTravellingOver20px": 23,
+      "lowShotRemaining": 1,
+      "missRemaining": 3,
+      "missMaxGoalDriftPx": 1.45,
+      "firstFlightSeesawRotationDeg": 55.26
+    },
+    {
+      "id": 6,
+      "name": "冰棒多米诺",
+      "theme": "ice",
+      "bodies": 30,
+      "dynamicBodies": 26,
+      "goals": 3,
+      "standardBalls": 1,
+      "shots": [
+        {
+          "angleRad": 0.3138,
+          "angleDeg": 17.98,
+          "speed": 23
+        }
+      ],
+      "remainingAfter": [
+        0
+      ],
+      "at30": {
+        "phase": "won",
+        "ticks": 134,
+        "ammo": 0
+      },
+      "at60": {
+        "phase": "won",
+        "ticks": 134,
+        "ammo": 0
+      },
+      "sameAllSettledBodyPoses": true,
+      "affectedBodies": 21,
+      "bodiesTravellingOver20px": 8,
+      "lowShotRemaining": 1,
+      "missRemaining": 3,
+      "missMaxGoalDriftPx": 0.19,
+      "firstDisturbancePerDominoAt60": [
+        {
+          "piece": "t6-stick0",
+          "tick": 9
+        },
+        {
+          "piece": "t6-stick1",
+          "tick": 15
+        },
+        {
+          "piece": "t6-stick2",
+          "tick": 23
+        },
+        {
+          "piece": "t6-stick3",
+          "tick": 34
+        },
+        {
+          "piece": "t6-stick4",
+          "tick": 51
+        },
+        {
+          "piece": "t6-stick5",
+          "tick": 74
+        },
+        {
+          "piece": "t6-stick6",
+          "tick": 120
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "铁皮存钱罐",
+      "theme": "vault",
+      "bodies": 30,
+      "dynamicBodies": 27,
+      "goals": 3,
+      "standardBalls": 3,
+      "shots": [
+        {
+          "angleRad": 0.17,
+          "angleDeg": 9.74,
+          "speed": 23
+        },
+        {
+          "angleRad": 0.4305,
+          "angleDeg": 24.67,
+          "speed": 25
+        }
+      ],
+      "remainingAfter": [
+        1,
+        0
+      ],
+      "at30": {
+        "phase": "won",
+        "ticks": 302,
+        "ammo": 1
+      },
+      "at60": {
+        "phase": "won",
+        "ticks": 302,
+        "ammo": 1
+      },
+      "sameAllSettledBodyPoses": true,
+      "affectedBodies": 17,
+      "bodiesTravellingOver20px": 14,
+      "lowShotRemaining": 1,
+      "missRemaining": 3,
+      "missMaxGoalDriftPx": 0.52
+    },
+    {
+      "id": 8,
+      "name": "回形弹珠台",
+      "theme": "arcade",
+      "bodies": 31,
+      "dynamicBodies": 24,
+      "goals": 3,
+      "standardBalls": 2,
+      "shots": [
+        {
+          "angleRad": 0.466,
+          "angleDeg": 26.7,
+          "speed": 23
+        }
+      ],
+      "remainingAfter": [
+        0
+      ],
+      "at30": {
+        "phase": "won",
+        "ticks": 44,
+        "ammo": 1
+      },
+      "at60": {
+        "phase": "won",
+        "ticks": 44,
+        "ammo": 1
+      },
+      "sameAllSettledBodyPoses": true,
+      "affectedBodies": 23,
+      "bodiesTravellingOver20px": 12,
+      "lowShotRemaining": 3,
+      "missRemaining": 3,
+      "missMaxGoalDriftPx": 0.76
+    },
+    {
+      "id": 9,
+      "name": "双子磁钟",
+      "theme": "clock",
+      "bodies": 36,
+      "dynamicBodies": 32,
+      "goals": 3,
+      "standardBalls": 3,
+      "shots": [
+        {
+          "angleRad": 0.17,
+          "angleDeg": 9.74,
+          "speed": 23
+        },
+        {
+          "angleRad": 0.591,
+          "angleDeg": 33.86,
+          "speed": 25
+        }
+      ],
+      "remainingAfter": [
+        1,
+        0
+      ],
+      "at30": {
+        "phase": "won",
+        "ticks": 225,
+        "ammo": 1
+      },
+      "at60": {
+        "phase": "won",
+        "ticks": 225,
+        "ammo": 1
+      },
+      "sameAllSettledBodyPoses": true,
+      "affectedBodies": 22,
+      "bodiesTravellingOver20px": 14,
+      "lowShotRemaining": 1,
+      "missRemaining": 3,
+      "missMaxGoalDriftPx": 0.66
+    },
+    {
+      "id": 10,
+      "name": "彩车大巡游",
+      "theme": "carnival",
+      "bodies": 47,
+      "dynamicBodies": 45,
+      "goals": 4,
+      "standardBalls": 3,
+      "shots": [
+        {
+          "angleRad": 0.17,
+          "angleDeg": 9.74,
+          "speed": 23
+        },
+        {
+          "angleRad": 0.5086,
+          "angleDeg": 29.14,
+          "speed": 25
+        }
+      ],
+      "remainingAfter": [
+        1,
+        0
+      ],
+      "at30": {
+        "phase": "won",
+        "ticks": 176,
+        "ammo": 1
+      },
+      "at60": {
+        "phase": "won",
+        "ticks": 176,
+        "ammo": 1
+      },
+      "sameAllSettledBodyPoses": true,
+      "affectedBodies": 34,
+      "bodiesTravellingOver20px": 27,
+      "lowShotRemaining": 1,
+      "missRemaining": 4,
+      "missMaxGoalDriftPx": 1.3
+    }
+  ]
+}
