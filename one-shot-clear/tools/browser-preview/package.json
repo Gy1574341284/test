@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cocos/box2d": "1.0.1",
+    "typescript": "5.9.3",
+    "@cocos/creator-types": "3.8.5"
+  },
+  "scripts": {
+    "preview": "node server.mjs",
+    "typecheck": "tsc -p tsconfig.check.json --pretty false",
+    "smoke": "node smoke-core.mjs",
+    "replay": "node verify-preview.mjs"
+  }
+}

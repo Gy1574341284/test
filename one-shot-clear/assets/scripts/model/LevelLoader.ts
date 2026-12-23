@@ -1,5 +1,6 @@
 import {JsonAsset, resources} from 'cc';
-import {Level, checkLevel} from './Level';
+import type {Level} from './Level';
+import {checkLevel} from './Level';
 export class LevelLoader {
   private chapters = new Map<number,Level[]>();
   async load(id:number, previewDraft:boolean):Promise<Level>{
