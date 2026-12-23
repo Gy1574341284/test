@@ -10,3 +10,5 @@ V0.7：跳转 1–10 为新拆塔模式，点击「经典」打开原版对应�
 V0.8：第2–10关各有免费道具教学；最多双槽、首次真实发射后锁定，正常/低画质均保留道具标记。专项运行：`node test-tower-props.mjs`、`node test-tower-economy.mjs`、`node test-tower-prop-vfx.mjs`、`node test-tower-entry.mjs`。
 
 V0.9：默认「一笔引爆」，1–10 开启新能量配方；浏览器顶部「拆塔」选择历史10关、「经典」选择旧500关。手指在板内画线，松手批量传播，不使用弹射动作。三个模式存档隔离。端到端测试 `node test-energy-entry.mjs`。
+
+V1.0：默认果冻融合，10关重做。成长收藏、拖尾、图鉴、奖杯与无尽接力通过首页进入；视频入口仅在真实广告位配置后显示。运行 `node test-energy-fusion.mjs`、`node verify-energy-levels.mjs`、`node test-energy-view.mjs`、`node test-energy-growth.mjs`、`node test-energy-entry.mjs` 复验。

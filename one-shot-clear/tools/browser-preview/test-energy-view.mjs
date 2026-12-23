@@ -21,7 +21,11 @@ const geom=g=>JSON.stringify(g.ops.map(o=>o.path)),snap=g=>JSON.stringify(g.ops)
 const tray=(nodes=[],walls=[])=>({id:1,theme:'popcorn-skewer',name:'test',hint:'',subtitle:'',nodes,walls,strokes:2,maxLinks:5,maxLength:730});
 function board(v,world,path=[],ids=[]){const g=new Graphics();v.draw(g,world,path,ids);sane(g);return g;}
 function fx(v,events,dt=.11){const g=new Graphics();v.clear();v.emit(events);v.update(dt);v.drawEffects(g);sane(g);return g;}
-const sizes=[];
+const sizes=[],densePaints=[],densePath=[],stormPaint=[],denseRoute=[];
+const skins=['classic','sherbet','aurora','royal'],fusions=['thunder','vortex','nova','echo','rainbow'];
+const pathCount=g=>g.ops.reduce((sum,o)=>sum+o.path.length,0);
+const bounds=o=>{const xy=o.path.filter(p=>p.length>=3);return [Math.max(...xy.map(p=>p[1]))-Math.min(...xy.map(p=>p[1])),Math.max(...xy.map(p=>p[2]))-Math.min(...xy.map(p=>p[2]))];};
+
 for(const low of [false,true]){
  const tag=low?'low':'normal',v=new EnergyView(()=>low),empty=new EnergyWorld(tray()),base=board(v,empty);
  test(tag+' each of eleven real energy kinds has its own silhouette/ink, not merely its own color',()=>{
@@ -78,9 +82,72 @@ for(const low of [false,true]){
  });
  test(tag+' thousand-event stress remains bounded, pause holds geometry and clear removes all active marks',()=>{
   const events=Array.from({length:1000},(_,i)=>({kind:['clear','spark','pull'][i%3],x:50+i%455,y:73+i%589,tx:163,ty:235,id:'n'+i,color:kinds[i%kinds.length]}));
-  const g=fx(v,[...events,{kind:'hit',x:NaN,y:9}]);assert.ok(g.ops.length>10&&g.ops.length<250);
+  const g=fx(v,[...events,{kind:'hit',x:NaN,y:9}]);stormPaint.push(g.ops.length);assert.ok(g.ops.length>10&&g.ops.length<250);
   const before=geom(g);v.update(0);v.drawEffects(g);assert.equal(geom(g),before);
   v.clear();v.drawEffects(g);assert.equal(g.ops.length,0);
+ });
+ test(tag+' actual contact squashes width and height in opposite directions, settles, and does not move the physics body',()=>{
+  v.clear();const w=new EnergyWorld(tray([{id:'jelly',kind:'red',x:310,y:371,radius:22}])),empty=board(v,new EnergyWorld(tray()));
+  const base=board(v,w),idx=empty.ops.length+(low?1:2),before=bounds(base.ops[idx]),stationary=[w.nodes[0].x,w.nodes[0].y,w.nodes[0].radius];
+  assert.ok(base.ops.some(o=>o.color.includes(',0.')&&o.type==='fill'),'actual translucent coat or specular');
+  v.emit([{kind:'hit',id:'jelly',x:310,y:371,radius:22,color:'red'}]);v.update(.047);
+  const after=bounds(board(v,w).ops[idx]);assert.ok(after[0]>before[0]+1&&after[1]<before[1]-1);
+  assert.deepEqual([w.nodes[0].x,w.nodes[0].y,w.nodes[0].radius],stationary);
+  v.update(.25);assert.equal(snap(board(v,w)),snap(base));v.clear();
+ });
+ test(tag+' four equipped skins alter the real gesture AND travelling syrup; collection preview cannot equip itself',()=>{
+  const path=[{x:35,y:60},{x:188,y:100},{x:260,y:160},{x:270,y:300}],routes=new Set(),heads=new Set(),swatches=new Set();
+  const world=new EnergyWorld(tray());for(const skin of skins){
+   v.setSkin(skin);const layer=board(v,world,path);routes.add(snap(layer));
+   heads.add(snap(fx(v,[{kind:'travel',x:80,y:131,tx:300,ty:200,color:'red'}],.09)));
+   const sample=new Graphics();v.drawSkinSample(sample,skin);sane(sample);swatches.add(snap(sample));
+  }assert.equal(routes.size,4);assert.equal(heads.size,4);assert.equal(swatches.size,4);
+  const last=snap(board(v,world,path));v.drawSkinSample(new Graphics(),'sherbet');v.setSkin('invalid');assert.equal(snap(board(v,world,path)),last);
+  v.setSkin('classic');v.clear();
+ });
+ test(tag+' five fusions have five real shapes, time evolution, source-sized footprint and matched compendium signatures',()=>{
+  const bodyShapes=new Set(),icons=new Set();for(const fusion of fusions){
+   const e={kind:'fusion',fusion,x:300,y:360,tx:242,ty:382,radius:88};
+   const early=fx(v,[e],.07),late=fx(v,[e],.32);assert.ok(early.ops.length>1&&late.ops.length>1);
+   assert.notEqual(geom(early),geom(late));bodyShapes.add(geom(late));
+   v.clear();const icon=new Graphics();v.drawFusionSample(icon,fusion,29);sane(icon);icons.add(geom(icon));
+   assert.equal(fx(v,[]).ops.length,0,'no reaction just because two cores are adjacent');
+   const clipped=fx(v,[{...e,x:2,y:2,tx:35,ty:24,radius:220}],.12);assert.ok(clipped.ops.flatMap(o=>o.path).every(p=>p.length<3||Math.abs(p[1])<=300&&Math.abs(p[2])<=360));
+  }assert.equal(bodyShapes.size,5);assert.equal(icons.size,5);
+  const small=fx(v,[{kind:'fusion',fusion:'thunder',x:300,y:360,radius:25}],.17),
+   big=fx(v,[{kind:'fusion',fusion:'thunder',x:300,y:360,radius:75}],.17);
+  assert.ok(Math.abs(bounds(big.ops[0])[0]/bounds(small.ops[0])[0]-3)<.02);
+ });
+ test(tag+' 5/10/20/30 all have a distinct, local combo signature; off-threshold values cannot manufacture rewards',()=>{
+  const sig=new Set();for(const tier of [5,10,20,30]){v.clear();v.milestone(tier,381,339);v.update(.12);
+   const g=new Graphics();v.drawEffects(g);sane(g);assert.ok(g.ops.length>0);sig.add(geom(g));
+   for(const cmd of g.ops.flatMap(o=>o.path)){if(cmd.length<3){continue;}assert.ok(Math.abs(cmd[1]-81)<100&&Math.abs(cmd[2]+21)<100,'local to the real contact');}
+  }assert.equal(sig.size,4);v.clear();for(const n of [0,4,9,19,29,31,NaN])v.milestone(n,100,300);
+  const g=new Graphics();v.drawEffects(g);assert.equal(g.ops.length,0);
+ });
+ test(tag+' gate pairing, keyhole and true opened/blocked events are legible; a pause does not make disabled nodes reappear',()=>{
+  const w=new EnergyWorld(tray([{id:'in',kind:'blue',portal:'plum',x:120,y:200},{id:'out',kind:'purple',portal:'plum',x:420,y:541},{id:'lock',kind:'plain',lockColor:'red',goal:true,x:300,y:340}]));
+  const body=w.nodes.find(b=>b.id==='lock'),locked=board(v,w);assert.ok(w.isLocked(body));const key=body.lockColor;delete body.lockColor;
+  const open=board(v,w);assert.notEqual(geom(locked),geom(open));body.lockColor=key;w.nodes[0].portal=undefined;w.nodes[1].portal=undefined;
+  assert.notEqual(geom(locked),geom(board(v,w)));
+  const e={kind:'lock',x:300,y:340,radius:22,color:'red'};assert.notEqual(geom(fx(v,[e])),geom(fx(v,[{...e,open:true}])));
+  const gate=fx(v,[{kind:'portal',x:120,y:200,tx:420,ty:541,color:'mirror',radius:24}]);
+  assert.ok(gate.ops.length>=2);assert.notEqual(geom(gate),geom(fx(v,[{kind:'spark',x:120,y:200,tx:420,ty:541}])));
+  v.clear();w.nodes.forEach(n=>n.active=false);assert.equal(snap(board(v,w)),snap(board(v,new EnergyWorld(tray()))));
+ });
+ test(tag+' verified 80-node crowded tray: every node back in the right place, bounded paints and an unchanged idle frame costs zero redraws',()=>{
+  const nodes=Array.from({length:80},(_,i)=>({id:'k'+i,kind:kinds[i%kinds.length],x:39+(i%10)*58,y:39+Math.floor(i/10)*87,radius:15+i%3,goal:i%4===0,hp:i%14===1?2:1}));
+  const w=new EnergyWorld(tray(nodes)),g=board(v,w),paths=pathCount(g);densePaints.push(g.ops.length);densePath.push(paths);
+  assert.equal(w.nodes.filter(n=>n.active).length,80);assert.ok(g.ops.length<(low?240:380),'actual paints: '+g.ops.length);
+  assert.ok(paths<(low?35000:80000),'actual path ops: '+paths);
+  const circle=n=>g.ops.some(o=>o.path.some(p=>p.length>=3&&Math.abs(p[1]-(n.x-300))<n.radius+4&&Math.abs(p[2]-(n.y-360))<n.radius+6));
+  assert.ok(w.nodes.every(circle));
+  const before=g.ops;v.update(1/60);v.draw(g,w);assert.equal(g.ops,before,'same Graphics geometry retained at idle');
+  w.nodes[0].x+=3;v.draw(g,w);assert.notEqual(g.ops,before,'actual moved body invalidates');
+  const path=Array.from({length:540},(_,i)=>({x:50+i*.86,y:350+180*Math.sin(i*.03)})),route=board(v,w,path,nodes.slice(0,8).map(q=>q.id));
+  denseRoute.push(route.ops.length);assert.ok(pathCount(route)-paths<6500);
+  const all=new Set();for(const k of kinds){v.drawCoreSample(g,k,1.7);sane(g);all.add(geom(g));}assert.equal(all.size,11);
+  v.clear();
  });
  test(tag+' hand-illustrated identity fits its home plate, independent of box/play layers',()=>{
   const g=new Graphics();v.drawIdentity(g);sane(g);assert.ok(g.ops.length>22);
@@ -88,4 +155,5 @@ for(const low of [false,true]){
  });
 }
 test('low detail reduces peak board paint operations while retaining every rule-bearing shape',()=>assert.ok(sizes[1]<sizes[0]));
-console.log(pass+' energy view checks passed; peak authored tray paints '+sizes.join(' / ')+' (source adapter only).');
+test('lower-detail 80-node tray reduces both paints and total path work',()=>{assert.ok(densePaints[1]<densePaints[0]);assert.ok(densePath[1]<densePath[0]*.78);});
+console.log(pass+' energy view checks passed. Normal/low: peak authored tray '+sizes.join('/')+' paints; 80-node fixture '+densePaints.join('/')+' paints ('+densePath.join('/')+' path ops); same tray + 540-point gesture + 8 badges '+denseRoute.join('/')+' paints; 1,000-event storm '+stormPaint.join('/')+' paints. Source adapter, not device FPS.');

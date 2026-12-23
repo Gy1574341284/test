@@ -1,11 +1,16 @@
 import {ENERGY_WIDTH as W,ENERGY_HEIGHT as H} from './EnergyTypes';
-import type {EnergyBody,EnergyEvent,EnergyKind,EnergyLevel,EnergyPhase,EnergyPoint,EnergyPreview,EnergyProp,EnergyWall} from './EnergyTypes';
+import type {EnergyBody,EnergyEvent,EnergyFusion,EnergyKind,EnergyLevel,EnergyObjectiveStatus,EnergyPhase,EnergyPoint,EnergyPreview,EnergyProp,EnergyWall} from './EnergyTypes';
 
 type Mark={node:EnergyBody;at:number;p:EnergyPoint};
 type Trace=EnergyPreview&{marks:Mark[]};
 type Timed={at:number;seq:number;fn:()=>void};
 type Offset={x:number;y:number;fromX:number;fromY:number;toX:number;toY:number;age:number;duration:number};
 const EPS=1e-6,MAX_POINTS=2048,MAX_QUEUE=768,MAX_EVENTS=512,STEP=1/60;
+const spectrum:readonly EnergyKind[]=['red','blue','yellow','green','purple'];
+const recipes:ReadonlyArray<readonly [EnergyKind,EnergyKind,EnergyFusion]>=
+ [['red','yellow','thunder'],['blue','green','vortex'],['purple','red','nova'],['blue','purple','echo']];
+const fusionReach:Record<EnergyFusion,number>={thunder:210,vortex:202,nova:210,echo:96,rainbow:940};
+const fusionTint:Record<EnergyFusion,EnergyKind>={thunder:'yellow',vortex:'green',nova:'red',echo:'purple',rainbow:'rainbow'};
 const propNames:readonly EnergyProp[]=['magnet','rainbow','mirror','super','freeze','pierce','ammo'];
 const dist=(a:EnergyPoint,b:EnergyPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
 const finite=(p:EnergyPoint)=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
@@ -14,6 +19,10 @@ const lerp=(a:EnergyPoint,b:EnergyPoint,t:number):EnergyPoint=>({x:a.x+(b.x-a.x)
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 const tie=(a:string,b:string)=>a<b?-1:a>b?1:0;
 
+/** Recipes are symmetric; position, sequence and center of release still depend on the drawn direction. */
+export function fusionForPair(a:EnergyKind,b:EnergyKind):EnergyFusion|undefined{
+ return recipes.find(([u,v])=>(a===u&&b===v)||(a===v&&b===u))?.[2];
+}
 /** First intersection of the swept finger with the circular chip. Doesn't depend on touch sampling rate. */
 function circleEntry(a:EnergyPoint,b:EnergyPoint,n:EnergyBody):number|null{
  const x=b.x-a.x,y=b.y-a.y,ox=a.x-n.x,oy=a.y-n.y,rr=n.radius+6;
@@ -54,7 +63,18 @@ export class EnergyWorld{
  readonly walls:EnergyWall[];
  readonly totalGoals:number;
  phase:EnergyPhase='ready';
- strokes:number;remaining:number;combo=0;bestCombo=0;score=0;shotsUsed=0;revived=false;
+ strokes:number;combo=0;bestCombo=0;score=0;shotsUsed=0;revived=false;
+ private objectiveCount=0;
+ private readonly everPowered=new Set<string>();
+ private readonly discoveries:EnergyFusion[]=[];
+ private readonly fusionTotals:Record<EnergyFusion,number>={thunder:0,vortex:0,nova:0,echo:0,rainbow:0};
+ private readonly strokeFusions=new Set<EnergyFusion>();
+ private readonly strokeColors=new Set<EnergyKind>();
+ private previousDirect?:EnergyBody;private lastTint?:EnergyBody;
+ private readonly strokeKeys=new Set<EnergyKind>();
+ private readonly portalPairs=new Map<string,EnergyBody[]>();
+ private readonly usedPortals=new Set<string>();
+ private readonly portalCharges=new Set<string>();
  private readonly spent=new Set<EnergyProp>();
  private readonly attachments=new Set<EnergyProp>();
  private readonly bodyHome=new Map<string,EnergyPoint>();
@@ -69,12 +89,39 @@ export class EnergyWorld{
    const hp=Math.max(1,Math.floor(n.hp??1)),body:EnergyBody={...n,radius:n.radius??(n.kind==='plain'?18:22),hp,maxHp:hp,active:true};
    this.bodyHome.set(n.id,{x:n.x,y:n.y});
    this.offsets.set(n.id,{x:0,y:0,fromX:0,fromY:0,toX:0,toY:0,age:0,duration:0});
+   if(n.portal){
+    if(!this.portalPairs.has(n.portal)){this.portalPairs.set(n.portal,[]);}
+    this.portalPairs.get(n.portal)!.push(body);
+   }
    return body;
   });
   this.walls=(level.walls||[]).map(w=>({...w}));
-  this.strokes=Math.max(1,Math.floor(level.strokes));this.totalGoals=this.nodes.filter(n=>n.goal).length;this.remaining=this.totalGoals;
+  this.strokes=Math.max(1,Math.floor(level.strokes));
+  this.totalGoals=level.objective?Math.max(1,Math.floor(Number.isFinite(level.objective.target)?level.objective.target:1)):
+   this.nodes.filter(n=>n.goal).length;
   this.placeBodies(false);
  }
+ /** Each recipe is counted once per stroke; the discovery list and totals span this run (including a revive). */
+ get fusionsSeen():readonly EnergyFusion[]{return this.discoveries.slice();}
+ get fusionCounts():Readonly<Record<EnergyFusion,number>>{return {...this.fusionTotals};}
+ private objectiveValue(){
+  switch(this.level.objective?.kind){
+   case 'combo':return this.bestCombo;
+   case 'score':return this.score;
+   case 'fusion':{
+    const recipe=this.level.objective.fusion;
+    return recipe?this.fusionTotals[recipe]:this.discoveries.reduce((sum,key)=>sum+this.fusionTotals[key],0);
+   }
+   default:return this.objectiveCount;
+  }
+ }
+ get remaining(){return Math.max(0,this.totalGoals-this.objectiveValue());}
+ get objectiveStatus():EnergyObjectiveStatus{
+  const current=this.totalGoals-this.remaining;
+  return {current,target:this.totalGoals,label:this.level.objective?.label||'清除目标糖印',complete:this.totalGoals>0&&current===this.totalGoals};
+ }
+ /** Locks open only after the key's own direct hit, never from an automatic cascade. */
+ isLocked(n:{lockColor?:EnergyKind}){return !!n.lockColor&&!this.strokeKeys.has(n.lockColor);}
  get armed():readonly EnergyProp[]{return [...this.attachments];}
  get usedProps():readonly EnergyProp[]{return [...this.spent];}
  get frozen(){return this.freezeTicks>0||this.attachments.has('freeze');}
@@ -105,7 +152,7 @@ export class EnergyWorld{
   if(!input?.length||!finite(input[0])||!inside(input[0])){return result;}
   let a={...input[0]},charges=hasPierce?1:0;
   result.points.push(a);
-  const seen=new Set<string>(),openWalls=new Set<string>(),maxLinks=copy?3:Math.max(1,this.level.maxLinks);
+  const seen=new Set<string>(),openWalls=new Set<string>(),guessKeys=new Set<EnergyKind>(),maxLinks=copy?3:Math.max(1,this.level.maxLinks);
   for(let i=1;i<input.length&&i<MAX_POINTS;i++){
    if(!finite(input[i])){result.truncated=true;break;}
    const raw=input[i],rawDist=dist(a,raw);
@@ -135,7 +182,9 @@ export class EnergyWorld{
     if(seen.size>=maxLinks){cut=hit.t;result.truncated=true;stop=true;break;}
     seen.add(n.id);result.ids.push(n.id);
     result.marks.push({node:n,at:result.length+d*hit.t,p:lerp(a,b,hit.t)});
-    if(!copy&&n.kind==='pierce'){charges++;}
+    if(!copy&&(!n.lockColor||guessKeys.has(n.lockColor))){
+     guessKeys.add(n.kind);if(n.kind==='pierce'){charges++;}
+    }
    }
    if(cut<1){b=lerp(a,b,cut);d*=cut;}
    result.length+=d;
@@ -144,7 +193,16 @@ export class EnergyWorld{
    a=b;
   }
   if(input.length>MAX_POINTS){result.truncated=true;}
-  result.valid=seen.size>0&&result.length>=12-EPS&&(copy||this.phase==='ready');
+  let usable=seen.size;
+  if(!copy&&result.marks.some(m=>m.node.lockColor)){
+   const keys=new Set<EnergyKind>(),locked:string[]=[];
+   for(const {node} of result.marks){
+    if(node.lockColor&&!keys.has(node.lockColor)){locked.push(node.id);continue;}
+    keys.add(node.kind);
+   }
+   if(locked.length){result.lockedIds=locked;usable-=locked.length;}
+  }
+  result.valid=usable>0&&result.length>=12-EPS&&(copy||this.phase==='ready');
   return result;
  }
  /** Invalid, cancelled or zero-length strokes spend neither ink attempts nor armed items. */
@@ -153,6 +211,8 @@ export class EnergyWorld{
   const trace=this.trace(input,this.attachments.has('pierce'),false);
   if(!trace.valid){return false;}
   this.phase='resolving';this.strokes--;this.shotsUsed++;this.combo=0;this.boost=0;this.mirrored=false;this.tail=0;
+  this.strokeFusions.clear();this.strokeColors.clear();this.previousDirect=undefined;this.lastTint=undefined;
+  this.strokeKeys.clear();this.usedPortals.clear();this.portalCharges.clear();
   this.reserved=new Set(trace.ids);this.activated.clear();this.changed.clear();this.strokePath=trace.points;
   this.pending=new Set(this.attachments);this.attachments.clear();
   if(this.pending.delete('freeze')){
@@ -212,13 +272,17 @@ export class EnergyWorld{
    }
    if(this.queue.length){this.tail=0;continue;}
    if(++this.tail>=13){
-    this.pending.clear();this.reserved.clear();this.strokePath=[];
+    this.pending.clear();this.reserved.clear();this.strokePath=[];this.strokeKeys.clear();
     this.phase=this.totalGoals>0&&this.remaining===0?'won':this.strokes<=0?'lost':'ready';
    }
   }
  }
  private emit(e:EnergyEvent){
   if(this.events.length<MAX_EVENTS){this.events.push(e);}
+  else if(e.kind==='fusion'){
+   const index=this.events.findIndex(event=>event.kind==='travel'||event.kind==='spark');
+   if(index>=0){this.events.splice(index,1);this.events.push(e);}
+  }
  }
  private defer(delay:number,fn:()=>void){
   if(this.queue.length>=MAX_QUEUE){return;}
@@ -237,18 +301,35 @@ export class EnergyWorld{
  /** Pending direct nodes cannot be stolen by an earlier explosion; order in the player's line is meaningful. */
  private hit(n:EnergyBody,damage:number,depth:number,direct=false){
   if(!n.active||(!direct&&this.reserved.has(n.id))||depth>5){return false;}
+  if(this.isLocked(n)){
+   this.emit({kind:'lock',x:n.x,y:n.y,id:n.id,color:n.lockColor,open:false,radius:n.radius});
+   if(direct){this.previousDirect=undefined;this.portalCharges.delete(n.id);}
+   return false;
+  }
   const count=this.changed.get(n.id)||0;
   if(!direct&&count>=3){return false;}
   this.changed.set(n.id,count+1);
+  if(direct&&this.portalCharges.delete(n.id)){damage++;}
   const amount=Math.min(n.hp,damage);n.hp-=amount;
   this.combo++;this.bestCombo=Math.max(this.bestCombo,this.combo);this.score+=20*amount+Math.min(12,this.combo)*5;
   this.emit({kind:'hit',x:n.x,y:n.y,color:n.kind,radius:n.radius,id:n.id});
   if(n.hp===0){
    n.active=false;
-   if(n.goal){this.remaining--;this.score+=70;}
+   if(n.goal){
+    this.score+=70;
+    const goal=this.level.objective;
+    if(!goal||goal.kind==='clear'||(goal.kind==='collect'&&(!goal.color||n.kind===goal.color))
+     ||(goal.kind==='rescue'&&n.kind==='ice')||(goal.kind==='layers'&&n.maxHp>1)){this.objectiveCount++;}
+   }
    this.emit({kind:'clear',x:n.x,y:n.y,color:n.kind,radius:n.radius,id:n.id});
   }
   if(direct){
+   if(!this.strokeKeys.has(n.kind)){
+    this.strokeKeys.add(n.kind);
+    for(const lock of this.nodes){
+     if(lock.active&&lock.lockColor===n.kind){this.emit({kind:'lock',open:true,x:lock.x,y:lock.y,id:lock.id,color:n.kind,radius:lock.radius});}
+    }
+   }
    if(this.pending.delete('magnet')){this.pull(n,155,76);}
    if(this.pending.delete('rainbow')){this.bridge(n,176,1,depth);}
    if(this.pending.delete('mirror')){this.mirror(n,depth);}
@@ -257,6 +338,10 @@ export class EnergyWorld{
   }
   if(this.activated.has(n.id)||depth>=5){return true;}
   this.activated.add(n.id);
+  if(this.level.objective?.kind==='activate'&&n.goal&&(n.kind!=='plain'||n.portal)&&!this.everPowered.has(n.id)){
+   this.everPowered.add(n.id);this.objectiveCount++;
+  }
+  if(n.portal){this.transferPortal(n,depth);}
   const boost=this.boost>0&&n.kind!=='purple'&&n.kind!=='plain';
   if(boost){this.boost--;}
   const reach=boost?1.5:1,dmg=boost?2:1;
@@ -276,12 +361,73 @@ export class EnergyWorld{
     this.freezeTicks=Math.max(this.freezeTicks,150);this.emit({kind:'freeze',x:n.x,y:n.y,color:'ice',id:n.id,radius:110});break;
    case 'pierce':this.emit({kind:'boost',x:n.x,y:n.y,color:'pierce',id:n.id,radius:52});break;
   }
+  if(direct&&this.level.fusion){this.mixDirect(n);}
   return true;
  }
- private burst(n:EnergyBody,range:number,damage:number,depth:number,color:EnergyKind){
+ /** A labelled tunnel is the one authored exception to line-of-sight. Neither end can ping-pong the circuit. */
+ private transferPortal(n:EnergyBody,depth:number){
+  const key=n.portal!,ends=this.portalPairs.get(key);
+  if(!ends||ends.length!==2||this.usedPortals.has(key)){return;}
+  const to=ends[0]===n?ends[1]:ends[0];if(!to.active){return;}
+  this.usedPortals.add(key);
+  this.emit({kind:'portal',x:n.x,y:n.y,tx:to.x,ty:to.y,id:to.id,color:'mirror',radius:to.radius});
+  if(this.reserved.has(to.id)){this.portalCharges.add(to.id);}
+  else{this.defer(4,()=>this.hit(to,1,depth+1));}
+ }
+ /** Only real, direct waypoints contribute recipes. Splash, echoes, portals and loose props cannot fake a blend. */
+ private mixDirect(n:EnergyBody){
+  const previous=this.previousDirect;this.previousDirect=n;
+  if(!spectrum.includes(n.kind)){return;}
+  const lastTint=this.lastTint;this.lastTint=n;
+  this.strokeColors.add(n.kind);
+  if(previous){const recipe=fusionForPair(previous.kind,n.kind);if(recipe){this.fuse(recipe,previous,n);}}
+  if(this.strokeColors.size===spectrum.length){this.fuse('rainbow',previous||lastTint||n,n);}
+ }
+ private fuse(recipe:EnergyFusion,from:EnergyBody,n:EnergyBody){
+  if(this.strokeFusions.has(recipe)){return;}
+  this.strokeFusions.add(recipe);
+  if(this.fusionTotals[recipe]++===0){this.discoveries.push(recipe);}
+  const range=fusionReach[recipe],color=fusionTint[recipe];
+  this.emit({kind:'fusion',fusion:recipe,x:n.x,y:n.y,tx:from.x,ty:from.y,id:n.id,color,radius:range});
+  switch(recipe){
+   case 'thunder':{
+    // Three lightning branches each conduct a smaller discharge where the bolt actually lands.
+    for(const target of this.nearby(n,range).slice(0,3)){
+     this.fusionArc(n,target,range,2,0,color,()=>this.burst(target,62,1,1,'yellow',true));
+    }
+    break;
+   }
+   case 'vortex':
+    // Movement takes twelve fixed ticks. Sample the gathered positions AFTER the pull settles.
+    this.pull(n,range,124);
+    this.defer(13,()=>this.burst(n,88,1,0,'green',true));
+    break;
+   case 'nova':
+    this.burst(n,range,3,0,'super',true);
+    break;
+   case 'echo':
+    this.mirror(n,0,true);
+    break;
+   case 'rainbow':
+    // One travelling wave, not a board-clear command: covered, locked and thick chips can survive.
+    for(const target of this.nearby(n,range).slice(0,80)){this.fusionArc(n,target,range,2,0,'rainbow');}
+    break;
+  }
+ }
+ /** Recheck range and separators when a moving receiver meets the delayed wave. */
+ private fusionArc(n:EnergyBody,to:EnergyBody,range:number,damage:number,depth:number,color:EnergyKind,onHit?:()=>void){
+  const source={x:n.x,y:n.y};this.emit({kind:'spark',x:n.x,y:n.y,tx:to.x,ty:to.y,color,id:to.id});
+  this.defer(2+dist(source,to)/30,()=>{
+   if(dist(source,to)<=range+EPS&&this.sees(source,to)&&this.hit(to,damage,depth+1)&&onHit){onHit();}
+  });
+ }
+ private burst(n:EnergyBody,range:number,damage:number,depth:number,color:EnergyKind,recheck=false){
   this.emit({kind:'burst',x:n.x,y:n.y,color,radius:range,id:n.id});
+  const origin={x:n.x,y:n.y};
   for(const target of this.nearby(n,range).slice(0,16)){
-   this.defer(2+dist(n,target)/32,()=>this.hit(target,damage,depth+1));
+   this.defer(2+dist(n,target)/32,()=>{
+    if(!recheck||(dist(origin,target)<=range+EPS&&this.sees(origin,target))){this.hit(target,damage,depth+1);}
+   });
   }
  }
  private link(n:EnergyBody,to:EnergyBody,damage:number,depth:number,color:EnergyKind,onHit?:()=>void){
@@ -301,20 +447,29 @@ export class EnergyWorld{
    if(kinds.size>=2){break;}
   }
  }
- private mirror(n:EnergyBody,depth:number){
-  if(this.mirrored){return;}this.mirrored=true;
+ private mirror(n:EnergyBody,depth:number,echo=false){
+  if(!echo){if(this.mirrored){return;}this.mirrored=true;}
   const trace=this.trace(this.strokePath.map(p=>({x:W-p.x,y:p.y})),false,true);
   // A mirror doesn't pick arbitrary targets: its receivers must intersect the reflected path.
-  if(!trace.points.length){return;}
+  if(!trace.points.length||(echo&&!this.sees(n,trace.points[0]))){return;}
   const start=trace.points[0];this.emit({kind:'spark',x:n.x,y:n.y,tx:start.x,ty:start.y,color:'mirror',id:n.id});
+  // A long scribble must not add unbounded waiting after the mirror is triggered.
+  const echoDelay=(ticks:number)=>echo?Math.min(65,ticks):ticks;
   let last=start,total=0;const spacing=Math.max(12,trace.length/48);
   for(let i=1;i<trace.points.length;i++){
    const p=trace.points[i];
    if(dist(last,p)<spacing&&i+1<trace.points.length){continue;}
-   const a=last,b=p;this.defer(2+total/25,()=>this.emit({kind:'travel',x:a.x,y:a.y,tx:b.x,ty:b.y,color:'mirror'}));
+   const a=last,b=p;this.defer(echoDelay(2+total/25),()=>this.emit({kind:'travel',x:a.x,y:a.y,tx:b.x,ty:b.y,color:'mirror'}));
    total+=dist(a,b);last=p;
   }
-  for(const mark of trace.marks){this.defer(3+mark.at/25,()=>this.hit(mark.node,1,depth+1));}
+  for(const mark of trace.marks){
+   this.defer(echoDelay(3+mark.at/25),()=>{
+    if(!this.hit(mark.node,1,depth+1)||!echo){return;}
+    for(const target of this.nearby(mark.node,fusionReach.echo).slice(0,2)){
+     this.fusionArc(mark.node,target,fusionReach.echo,1,depth+1,'blue');
+    }
+   });
+  }
  }
  private pull(n:EnergyBody,range:number,reach:number){
   // A reserved core may move and subsequently discharge from its NEW location.
