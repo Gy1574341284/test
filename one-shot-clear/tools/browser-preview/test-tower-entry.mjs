@@ -27,7 +27,7 @@ const dispatch=(type,x,y)=>{const e=new Event(type);Object.assign(e,{pointerId:1
 const tick=(n)=>{for(let i=0;i<n;i++)app.update(1/60);};
 const wait=()=>new Promise(r=>setImmediate(r));
 try{
- resetTestPhysics();app.onLoad();assert.equal(app.mode,'tower');assert.notEqual(app.towerSave,app.classicSave);
+ resetTestPhysics();app.onLoad();app.previewTowerHome();assert.equal(app.mode,'tower');assert.notEqual(app.towerSave,app.classicSave);
  app.classicSave.win(1,3,false);assert.equal(app.classicSave.data.coins,30);assert.equal(app.towerSave.data.coins,0);
  click(360,805);await wait();assert.ok(app.world instanceof TowerWorld);assert.equal(app.session.level.id,1);
  tick(180);assert.ok(app.world.ready,'first tower must be settled and ready');assert.equal(app.session.remaining,app.session.level.targetCount,'no spontaneous win or broken goals in ready');
@@ -55,5 +55,5 @@ try{
  dispatch('pointerdown',60+launch.x,968-launch.y);dispatch('pointermove',60+launch.x-113,968-launch.y+37);dispatch('pointerup',60+launch.x-113,968-launch.y+37);await Promise.resolve();
  assert.equal(app.world.projectiles.length,3);assert.ok(app.loadout.locked);tick(600);assert.equal(app.session.phase,'won');assert.equal(app.session.stars,3);assert.equal(app.towerSave.data.inventory.split,0);assert.ok(app.towerSave.hasTowerObjective(2,'oneShot80'));assert.ok(!app.towerSave.hasTowerObjective(2,'noProps'));console.log('PASS stage 2 free trial loadout, one slot used, no inventory debit, actual three projectiles, 3-star win and 80% badge');
  // Switch to classic and confirm existing campaign remains available while tower state persists independently.
- app.showHome();click(360,1162);assert.equal(app.mode,'classic');assert.equal(app.save.data.unlockedLevel,2);click(360,805);await wait();tick(40);assert.equal(app.session.level.id,2);assert.ok(!(app.world instanceof TowerWorld));console.log('PASS legacy 500-level campaign and progress remain available');
+ app.showHome();click(224,1162);assert.equal(app.mode,'classic');assert.equal(app.save.data.unlockedLevel,2);click(360,805);await wait();tick(40);assert.equal(app.session.level.id,2);assert.ok(!(app.world instanceof TowerWorld));console.log('PASS legacy 500-level campaign and progress remain available');
 }finally{app.onDestroy();stop();scene.destroy();globalThis.fetch=originalFetch;fs.rmSync(tmp,{recursive:true,force:true});}

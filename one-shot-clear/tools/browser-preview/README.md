@@ -8,3 +8,5 @@ V0.5：录制画面按钮可录制实际游戏画布并下载 WebM（不录声�
 V0.7：跳转 1–10 为新拆塔模式，点击「经典」打开原版对应关，11–500 保留原版。两种模式独立存档。
 
 V0.8：第2–10关各有免费道具教学；最多双槽、首次真实发射后锁定，正常/低画质均保留道具标记。专项运行：`node test-tower-props.mjs`、`node test-tower-economy.mjs`、`node test-tower-prop-vfx.mjs`、`node test-tower-entry.mjs`。
+
+V0.9：默认「一笔引爆」，1–10 开启新能量配方；浏览器顶部「拆塔」选择历史10关、「经典」选择旧500关。手指在板内画线，松手批量传播，不使用弹射动作。三个模式存档隔离。端到端测试 `node test-energy-entry.mjs`。

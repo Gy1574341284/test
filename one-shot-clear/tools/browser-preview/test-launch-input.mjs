@@ -132,8 +132,8 @@ globalThis.fetch=async url=>{
  return {ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,String(url).slice(1)),'utf8'))};
 };
 try{
- resetTestPhysics();app.onLoad();
- dispatch('pointerdown',360,1162);dispatch('pointerup',360,1162); // classic mode switch, both saves remain independent
+ resetTestPhysics();app.onLoad();app.previewTowerHome();
+ dispatch('pointerdown',224,1162);dispatch('pointerup',224,1162); // classic mode switch, both saves remain independent
  dispatch('pointerdown',360,805);dispatch('pointerup',360,805);await new Promise(r=>setImmediate(r));
  assert.equal(app.session?.phase,'ready','home "继续挑战" actually entered the level');
  for(let i=0;i<45;i++)app.update(1/60);

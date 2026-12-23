@@ -15,6 +15,7 @@ import {MechanismFX} from './view/MechanismFX';
 import {VictoryFX} from './view/VictoryFX';
 import {CLASSIC_PROPS, TOWER_PROPS, PRICES, SaveService} from './services/SaveService';
 import {TowerLoadout} from './tower/TowerLoadout';
+import {EnergyScreen} from './energy/EnergyScreen';
 import {getTowerTutorial,unlockedTowerProps} from './tower/TowerTutorials';
 import {AdService} from './services/AdService';
 import {AudioService} from './services/AudioService';
@@ -36,6 +37,7 @@ type Page='home'|'map'|'levels'|'play'|'shop'|'settings'|'book'|'daily'|'privacy
 @ccclass('GameRoot')
 export class GameRoot extends Component {
  private screen:Node=null!;
+ private energy?:EnergyScreen;
  private page:Page='home';
  private save!:SaveService;private classicSave!:SaveService;private towerSave!:SaveService;private mode:'tower'|'classic'='tower';
  private loader=new LevelLoader();private ad=new AdService(REWARDED_VIDEO_AD_UNIT_ID);
@@ -61,10 +63,17 @@ export class GameRoot extends Component {
   this.effects=new EffectPool(()=>this.save.data.settings.lowQuality);
   this.victory=new VictoryFX(()=>this.save.data.settings.lowQuality);
   game.on(Game.EVENT_HIDE,this.onHide,this);
-  this.showHome();
+  this.openEnergy();
  }
- onDestroy(){this.launcher?.dispose();game.off(Game.EVENT_HIDE,this.onHide,this);this.world?.destroy();}
- private onHide(){this.launcher?.cancel();if(this.loadoutOverlay&&this.session?.phase==='ready')return;if(this.session?.phase==='flight'||this.session?.phase==='ready'){this.session.pause();this.drag=undefined;this.showPause();}}
+ private leaveEnergy(){this.energy?.dispose();this.energy=undefined;}
+ private openEnergy(id?:number){
+  this.leaveEnergy();this.shell('home','','');this.screen.active=false;
+  this.energy=new EnergyScreen(this.node,mode=>{this.leaveEnergy();this.setMode(mode);this.showHome();});
+  if(id!==undefined)this.energy.start(id);else this.energy.showHome();
+ }
+ public previewTowerHome(){if(PREVIEW_DRAFTS){this.leaveEnergy();this.setMode('tower');this.showHome();}}
+ onDestroy(){this.leaveEnergy();this.launcher?.dispose();game.off(Game.EVENT_HIDE,this.onHide,this);this.world?.destroy();}
+ private onHide(){if(this.energy){this.energy.hide();return;}this.launcher?.cancel();if(this.loadoutOverlay&&this.session?.phase==='ready')return;if(this.session?.phase==='flight'||this.session?.phase==='ready'){this.session.pause();this.drag=undefined;this.showPause();}}
  private make(parent:Node,name:string,x=0,y=0,w=1,h=1){
   const n=new Node(name);parent.addChild(n);n.layer=Layers.Enum.UI_2D;n.setPosition(x,y,0);
   n.addComponent(UITransform).setContentSize(w,h);return n;
@@ -152,7 +161,8 @@ export class GameRoot extends Component {
   this.btn(this.screen,'每日任务',125,-365,230,65,()=>this.showDaily());
   this.btn(this.screen,'图鉴',-125,-450,230,65,()=>this.showBook());
   this.btn(this.screen,'设置',125,-450,230,65,()=>this.showSettings());
-  this.btn(this.screen,this.mode==='tower'?'切换经典弹射 · 500关':'返回全新拆塔 · 10关',0,-522,480,52,()=>{this.setMode(this.mode==='tower'?'classic':'tower');this.showHome();});
+  this.btn(this.screen,this.mode==='tower'?'切换经典弹射':'切换物理拆塔',-136,-522,259,52,()=>{this.setMode(this.mode==='tower'?'classic':'tower');this.showHome();});
+  this.btn(this.screen,'返回一笔引爆',136,-522,259,52,()=>this.openEnergy());
  }
  private showMap(){
   if(this.mode==='tower'){this.showTowerLevels();return;}
@@ -277,8 +287,9 @@ export class GameRoot extends Component {
   this.label(this.screen,'当前源码预览仅在设备本地保存关卡、金币、设置与道具记录。\n没有登录、排行榜或个人信息上传。\n广告位为空时不会请求广告。将来接入真实微信广告后，应按平台要求完善并发布实际隐私政策。',0,80,28,ink,630,420);
   this.btn(this.screen,'返回设置',0,-490,300,66,()=>this.showSettings());
  }
- public previewLevel(id:number){if(PREVIEW_DRAFTS&&Number.isInteger(id)&&id>=1&&id<=PREVIEW_LIMIT){this.setMode(id<=10?'tower':'classic');void this.startLevel(id);}}
- public previewClassicLevel(id:number){if(PREVIEW_DRAFTS&&Number.isInteger(id)&&id>=1&&id<=PREVIEW_LIMIT){this.setMode('classic');void this.startLevel(id);}}
+ public previewLevel(id:number){if(PREVIEW_DRAFTS&&Number.isInteger(id)&&id>=1&&id<=PREVIEW_LIMIT){if(id<=10){this.openEnergy(id);}else this.previewClassicLevel(id);}}
+ public previewTowerLevel(id:number){if(PREVIEW_DRAFTS&&Number.isInteger(id)&&id>=1&&id<=10){this.leaveEnergy();this.setMode('tower');void this.startLevel(id);}}
+ public previewClassicLevel(id:number){if(PREVIEW_DRAFTS&&Number.isInteger(id)&&id>=1&&id<=PREVIEW_LIMIT){this.leaveEnergy();this.setMode('classic');void this.startLevel(id);}}
  private async startLevel(id:number){
   this.shell('play','加载第 '+id+' 关');
   const ticket=this.generation;
@@ -455,6 +466,7 @@ export class GameRoot extends Component {
   }
  }
  update(dt:number){
+  if(this.energy){this.energy.update(dt);return;}
   const s=this.session;if(!s||!this.world||!this.targets||!this.trails||!this.aim||!this.fx)return;
   if(s.phase!=='paused')this.introAge+=Math.min(.05,dt);this.world.update(dt);
   this.hud!.string='第 '+String(s.level.id).padStart(3,'0')+' 关  /  '+s.level.layout;

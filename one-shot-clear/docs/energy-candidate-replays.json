@@ -1,0 +1,847 @@
+{
+  "format": 1,
+  "board": "600x720, bottom-left origin",
+  "source": "EnergyWorld fixed-step source adapter; no inventory, ad, revive or device SDK",
+  "recipeCount": 10,
+  "totalNodes": 155,
+  "goalSeals": 101,
+  "renderRates": [
+    30,
+    60
+  ],
+  "stages": [
+    {
+      "id": 1,
+      "name": "爆米花糖签",
+      "nodes": 12,
+      "goals": 9,
+      "strokes": 2,
+      "threeStarPar": 1,
+      "blankSwipeSpent": 0,
+      "offCenterLineWon": true,
+      "directChipRemaining": 8,
+      "candidate": {
+        "phase": "won",
+        "remaining": 0,
+        "score": 1260,
+        "bestCombo": 12,
+        "shots": 1,
+        "strokesLeft": 1,
+        "poseDigest": "1ce26a2f05670a6f6069dd814e06d2763622d23d6c6c0db9cabd56d8bb1b7214",
+        "effectDigest": "addd2efa7adf75c57559ddf1514d0c1a7525ab0f09eb79b08fa2f3a6d9e582e9",
+        "trace": [
+          {
+            "points": [
+              {
+                "x": 140,
+                "y": 208
+              },
+              {
+                "x": 288,
+                "y": 350
+              },
+              {
+                "x": 440,
+                "y": 508
+              }
+            ],
+            "linked": [
+              "pop-a",
+              "pop-b",
+              "pop-c"
+            ],
+            "pierced": [],
+            "remaining": 0,
+            "sealsFreed": 9,
+            "combo": 12,
+            "frames30": 30,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "hit",
+              "travel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "name": "蓝莓蝴蝶酥",
+      "nodes": 18,
+      "goals": 12,
+      "strokes": 2,
+      "threeStarPar": 1,
+      "blankSwipeSpent": 0,
+      "offCenterLineWon": true,
+      "directChipRemaining": 11,
+      "candidate": {
+        "phase": "won",
+        "remaining": 0,
+        "score": 1950,
+        "bestCombo": 18,
+        "shots": 1,
+        "strokesLeft": 1,
+        "poseDigest": "823e318930de41bf8658f1230f1f70242f7c344b402a72af6dd76bdd7f95b3ac",
+        "effectDigest": "baba3fea67d5618813ba0ee336112cbd134abcc7765c2a4133a06503cb591ae0",
+        "trace": [
+          {
+            "points": [
+              {
+                "x": 300,
+                "y": 231
+              },
+              {
+                "x": 300,
+                "y": 489
+              }
+            ],
+            "linked": [
+              "lower-fork",
+              "upper-fork"
+            ],
+            "pierced": [],
+            "remaining": 0,
+            "sealsFreed": 12,
+            "combo": 18,
+            "frames30": 23,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "hit",
+              "spark",
+              "travel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "name": "蜂蜜绕线盘",
+      "nodes": 15,
+      "goals": 7,
+      "strokes": 3,
+      "threeStarPar": 2,
+      "blankSwipeSpent": 0,
+      "offCenterLineWon": true,
+      "directChipRemaining": 6,
+      "candidate": {
+        "phase": "won",
+        "remaining": 0,
+        "score": 1140,
+        "bestCombo": 10,
+        "shots": 2,
+        "strokesLeft": 1,
+        "poseDigest": "6fa88ed452c636ecfaed2ab710ae60ed6220c6b2a754814e67188980c182047d",
+        "effectDigest": "d7881126837b7331ab4165ec060a7a4bfd6273f2fd1b68f9c31ec8cc4e2e8951",
+        "trace": [
+          {
+            "points": [
+              {
+                "x": 98,
+                "y": 184
+              },
+              {
+                "x": 103,
+                "y": 202
+              },
+              {
+                "x": 128,
+                "y": 302
+              }
+            ],
+            "linked": [
+              "spool",
+              "turn-one"
+            ],
+            "pierced": [],
+            "remaining": 3,
+            "sealsFreed": 4,
+            "combo": 10,
+            "frames30": 27,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "hit",
+              "spark",
+              "travel"
+            ]
+          },
+          {
+            "points": [
+              {
+                "x": 397,
+                "y": 154
+              },
+              {
+                "x": 408,
+                "y": 169
+              }
+            ],
+            "linked": [
+              "small-spool"
+            ],
+            "pierced": [],
+            "remaining": 0,
+            "sealsFreed": 3,
+            "combo": 5,
+            "frames30": 12,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "hit",
+              "spark",
+              "travel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "name": "薄荷吸糖勺",
+      "nodes": 14,
+      "goals": 10,
+      "strokes": 3,
+      "threeStarPar": 2,
+      "blankSwipeSpent": 0,
+      "offCenterLineWon": true,
+      "directChipRemaining": 9,
+      "candidate": {
+        "phase": "won",
+        "remaining": 0,
+        "score": 1260,
+        "bestCombo": 7,
+        "shots": 2,
+        "strokesLeft": 1,
+        "poseDigest": "812a42683569b1cfb9462fb648eca7972617aa36df19da0d4e0b819417e08afe",
+        "effectDigest": "4f12ab117d7b174b3a44def80b7fdc802497b5aee05e094286d2f6b65e363051",
+        "trace": [
+          {
+            "points": [
+              {
+                "x": 244,
+                "y": 252
+              },
+              {
+                "x": 302,
+                "y": 254
+              }
+            ],
+            "linked": [
+              "lower-scoop",
+              "lower-pop"
+            ],
+            "pierced": [],
+            "remaining": 5,
+            "sealsFreed": 5,
+            "combo": 7,
+            "frames30": 14,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "hit",
+              "pull",
+              "travel"
+            ]
+          },
+          {
+            "points": [
+              {
+                "x": 373,
+                "y": 509
+              },
+              {
+                "x": 318,
+                "y": 508
+              }
+            ],
+            "linked": [
+              "upper-scoop",
+              "upper-pop"
+            ],
+            "pierced": [],
+            "remaining": 0,
+            "sealsFreed": 5,
+            "combo": 7,
+            "frames30": 14,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "hit",
+              "pull",
+              "travel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "name": "紫莓压糖机",
+      "nodes": 12,
+      "goals": 8,
+      "strokes": 2,
+      "threeStarPar": 1,
+      "blankSwipeSpent": 0,
+      "offCenterLineWon": true,
+      "directChipRemaining": 8,
+      "candidate": {
+        "phase": "won",
+        "remaining": 0,
+        "score": 1270,
+        "bestCombo": 11,
+        "shots": 1,
+        "strokesLeft": 1,
+        "poseDigest": "a57f248d317fcf6ae12f22c10a88779d577969e7d702f5aa21d45f4b0a778c5c",
+        "effectDigest": "085fd052838e85b9243a8ca50cadc10ed251020415c24360c32e1988d8d30670",
+        "trace": [
+          {
+            "points": [
+              {
+                "x": 115,
+                "y": 349
+              },
+              {
+                "x": 263,
+                "y": 306
+              },
+              {
+                "x": 374,
+                "y": 472
+              }
+            ],
+            "linked": [
+              "roller",
+              "lower-stamp",
+              "upper-stamp"
+            ],
+            "pierced": [],
+            "remaining": 0,
+            "sealsFreed": 8,
+            "combo": 11,
+            "frames30": 29,
+            "eventKinds": [
+              "boost",
+              "burst",
+              "clear",
+              "hit",
+              "travel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "name": "彩虹调色杯",
+      "nodes": 18,
+      "goals": 10,
+      "strokes": 3,
+      "threeStarPar": 2,
+      "blankSwipeSpent": 0,
+      "offCenterLineWon": true,
+      "directChipRemaining": 9,
+      "candidate": {
+        "phase": "won",
+        "remaining": 0,
+        "score": 1620,
+        "bestCombo": 14,
+        "shots": 2,
+        "strokesLeft": 1,
+        "poseDigest": "f0e13960b0cc3d647e96da4dd21c7e048edc29a9147d36ed09e7cbce662bc135",
+        "effectDigest": "c604795d395f28d9d8d8e4378bb8c9cc86b9b35a7153a2a98ab5ae7bc3b4e517",
+        "trace": [
+          {
+            "points": [
+              {
+                "x": 289,
+                "y": 295
+              },
+              {
+                "x": 299,
+                "y": 316
+              }
+            ],
+            "linked": [
+              "syrup-pump"
+            ],
+            "pierced": [],
+            "remaining": 3,
+            "sealsFreed": 7,
+            "combo": 14,
+            "frames30": 20,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "hit",
+              "spark",
+              "travel"
+            ]
+          },
+          {
+            "points": [
+              {
+                "x": 310,
+                "y": 538
+              },
+              {
+                "x": 315,
+                "y": 559
+              }
+            ],
+            "linked": [
+              "cherry-cap"
+            ],
+            "pierced": [],
+            "remaining": 0,
+            "sealsFreed": 3,
+            "combo": 4,
+            "frames30": 10,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "hit",
+              "travel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "name": "对折印花糖",
+      "nodes": 12,
+      "goals": 9,
+      "strokes": 2,
+      "threeStarPar": 1,
+      "blankSwipeSpent": 0,
+      "offCenterLineWon": true,
+      "directChipRemaining": 8,
+      "candidate": {
+        "phase": "won",
+        "remaining": 0,
+        "score": 1260,
+        "bestCombo": 12,
+        "shots": 1,
+        "strokesLeft": 1,
+        "poseDigest": "0811c1a76eac3eaaa72c6de31cc980ead9bdbb7112721159c008d925bc34837c",
+        "effectDigest": "ff66aebf6f571b24f9a0915672342a07728639814102f35f40c0d06ddc3a03df",
+        "trace": [
+          {
+            "points": [
+              {
+                "x": 142,
+                "y": 165
+              },
+              {
+                "x": 96,
+                "y": 307
+              },
+              {
+                "x": 164,
+                "y": 478
+              }
+            ],
+            "linked": [
+              "printing-plate",
+              "left-petal",
+              "left-flower"
+            ],
+            "pierced": [],
+            "remaining": 0,
+            "sealsFreed": 9,
+            "combo": 12,
+            "frames30": 27,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "hit",
+              "spark",
+              "travel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "name": "双层跳跳糖",
+      "nodes": 15,
+      "goals": 12,
+      "strokes": 3,
+      "threeStarPar": 2,
+      "blankSwipeSpent": 0,
+      "offCenterLineWon": true,
+      "directChipRemaining": 12,
+      "candidate": {
+        "phase": "won",
+        "remaining": 0,
+        "score": 1700,
+        "bestCombo": 8,
+        "shots": 2,
+        "strokesLeft": 1,
+        "poseDigest": "dfaab4c4382bc4eeeb52c3e064a34a112127b59864979162cc345d951df9a3cd",
+        "effectDigest": "96d1f302bcbf9826978235b8106906d45eeabb5ce49d3a11f94882de8f9b1e2e",
+        "trace": [
+          {
+            "points": [
+              {
+                "x": 289,
+                "y": 193
+              },
+              {
+                "x": 300,
+                "y": 206
+              }
+            ],
+            "linked": [
+              "fizz-burner"
+            ],
+            "pierced": [],
+            "remaining": 6,
+            "sealsFreed": 6,
+            "combo": 7,
+            "frames30": 10,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "hit",
+              "travel"
+            ]
+          },
+          {
+            "points": [
+              {
+                "x": 126,
+                "y": 482
+              },
+              {
+                "x": 281,
+                "y": 500
+              }
+            ],
+            "linked": [
+              "top-dial",
+              "top-kiln"
+            ],
+            "pierced": [],
+            "remaining": 0,
+            "sealsFreed": 6,
+            "combo": 8,
+            "frames30": 18,
+            "eventKinds": [
+              "boost",
+              "burst",
+              "clear",
+              "hit",
+              "travel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "name": "冰霜走珠盘",
+      "nodes": 16,
+      "goals": 10,
+      "strokes": 3,
+      "threeStarPar": 2,
+      "blankSwipeSpent": 0,
+      "offCenterLineWon": true,
+      "directChipRemaining": 9,
+      "candidate": {
+        "phase": "won",
+        "remaining": 0,
+        "score": 1265,
+        "bestCombo": 8,
+        "shots": 2,
+        "strokesLeft": 1,
+        "poseDigest": "543b372fd602869df510983df577f4827a05242af807fa96ba3d23c5b6dd0746",
+        "effectDigest": "c01670cd20da31abd7fea81a2e8796bec86599424c1fec040dbbf4cfce1dbbe1",
+        "trace": [
+          {
+            "points": [
+              {
+                "x": 119,
+                "y": 522
+              },
+              {
+                "x": 219,
+                "y": 552
+              }
+            ],
+            "linked": [
+              "ice-brake",
+              "upper-cog"
+            ],
+            "pierced": [],
+            "remaining": 6,
+            "sealsFreed": 4,
+            "combo": 6,
+            "frames30": 15,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "freeze",
+              "hit",
+              "travel"
+            ]
+          },
+          {
+            "points": [
+              {
+                "x": 171,
+                "y": 244
+              },
+              {
+                "x": 402,
+                "y": 247
+              }
+            ],
+            "linked": [
+              "bead-left",
+              "bead-right"
+            ],
+            "pierced": [],
+            "remaining": 0,
+            "sealsFreed": 6,
+            "combo": 8,
+            "frames30": 19,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "hit",
+              "travel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "name": "糖纸万花炉",
+      "nodes": 23,
+      "goals": 14,
+      "strokes": 3,
+      "threeStarPar": 2,
+      "blankSwipeSpent": 0,
+      "offCenterLineWon": true,
+      "directChipRemaining": 13,
+      "candidate": {
+        "phase": "won",
+        "remaining": 0,
+        "score": 2145,
+        "bestCombo": 13,
+        "shots": 3,
+        "strokesLeft": 0,
+        "poseDigest": "19bcd595bcff9bb5cae6b5db42971d73b3d2b8f2e7cb44cc2a46c148c44f51b0",
+        "effectDigest": "a0f5674ff903900716d727c847c85f7ebb0e6a81b69a27acdf2ed9a746410569",
+        "trace": [
+          {
+            "points": [
+              {
+                "x": 126,
+                "y": 198
+              },
+              {
+                "x": 124,
+                "y": 308
+              },
+              {
+                "x": 235,
+                "y": 354
+              },
+              {
+                "x": 405,
+                "y": 361
+              }
+            ],
+            "linked": [
+              "pea-pop",
+              "violet-crank",
+              "paper-needle",
+              "big-vat"
+            ],
+            "pierced": [
+              "paper"
+            ],
+            "remaining": 5,
+            "sealsFreed": 9,
+            "combo": 13,
+            "frames30": 33,
+            "eventKinds": [
+              "boost",
+              "burst",
+              "clear",
+              "hit",
+              "travel"
+            ]
+          },
+          {
+            "points": [
+              {
+                "x": 141,
+                "y": 548
+              },
+              {
+                "x": 150,
+                "y": 560
+              }
+            ],
+            "linked": [
+              "top-splitter"
+            ],
+            "pierced": [],
+            "remaining": 2,
+            "sealsFreed": 3,
+            "combo": 6,
+            "frames30": 13,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "hit",
+              "spark",
+              "travel"
+            ]
+          },
+          {
+            "points": [
+              {
+                "x": 72,
+                "y": 475
+              },
+              {
+                "x": 84,
+                "y": 484
+              }
+            ],
+            "linked": [
+              "top-spark"
+            ],
+            "pierced": [],
+            "remaining": 0,
+            "sealsFreed": 2,
+            "combo": 4,
+            "frames30": 13,
+            "eventKinds": [
+              "burst",
+              "clear",
+              "hit",
+              "spark",
+              "travel"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "alternatives": {
+    "butterflyBackwards": 1,
+    "magnetWrongOrderRemaining": 6,
+    "violetWrongOrderRemaining": 8,
+    "withoutMirrorRemaining": 5,
+    "topKilnFirst": 2,
+    "iceAtDifferentStartTimes": [
+      {
+        "delay": 0,
+        "heldBeadY": 243.70139230673237
+      },
+      {
+        "delay": 0.6,
+        "heldBeadY": 290.6671081913809
+      },
+      {
+        "delay": 1.6,
+        "heldBeadY": 240.29860769326766
+      },
+      {
+        "delay": 2.4,
+        "heldBeadY": 190.027841451229
+      }
+    ],
+    "finaleEfficient": {
+      "phase": "won",
+      "remaining": 0,
+      "score": 2265,
+      "bestCombo": 13,
+      "shots": 2,
+      "strokesLeft": 1,
+      "poseDigest": "19bcd595bcff9bb5cae6b5db42971d73b3d2b8f2e7cb44cc2a46c148c44f51b0",
+      "effectDigest": "0ccb37aab4c86ff2cb07b8662029415677cd033532f23d12ff36d14c43e0a921",
+      "trace": [
+        {
+          "points": [
+            {
+              "x": 126,
+              "y": 198
+            },
+            {
+              "x": 124,
+              "y": 308
+            },
+            {
+              "x": 235,
+              "y": 354
+            },
+            {
+              "x": 405,
+              "y": 361
+            }
+          ],
+          "linked": [
+            "pea-pop",
+            "violet-crank",
+            "paper-needle",
+            "big-vat"
+          ],
+          "pierced": [
+            "paper"
+          ],
+          "remaining": 5,
+          "sealsFreed": 9,
+          "combo": 13,
+          "frames30": 33,
+          "eventKinds": [
+            "boost",
+            "burst",
+            "clear",
+            "hit",
+            "travel"
+          ]
+        },
+        {
+          "points": [
+            {
+              "x": 150,
+              "y": 560
+            },
+            {
+              "x": 84,
+              "y": 484
+            }
+          ],
+          "linked": [
+            "top-splitter",
+            "top-spark"
+          ],
+          "pierced": [],
+          "remaining": 0,
+          "sealsFreed": 5,
+          "combo": 10,
+          "frames30": 19,
+          "eventKinds": [
+            "burst",
+            "clear",
+            "hit",
+            "spark",
+            "travel"
+          ]
+        }
+      ]
+    },
+    "withoutPaperNeedleBlocked": true
+  }
+}
